@@ -18,7 +18,7 @@
    ===================================================================== */
 
 import { cartaDelPerfil, ventanaDeNacimiento } from './perfil.js';
-import { NOMBRES, SIGNOS, norm, cumpleanosLunar } from './carta.js';
+import { NOMBRES, SIGNOS, norm, cumpleanosLunar, transitosExactos, transitosEnVentana } from './carta.js';
 
 /* Decisión 0038: por defecto, el sistema más usado. */
 export const SISTEMA_POR_DEFECTO = 'Placidus';
@@ -136,6 +136,46 @@ export function tuCielo(nacimiento, ahoraMs) {
   };
 }
 
+/* ---------------------------------------------------------------------
+   LAS LÍNEAS DE TRÁNSITO DE UN DÍA — decisión 0041
+   Ana, 27 de noviembre de 2026: cuentan las de la Luna, y cada tránsito
+   sale solo el día en que es exacto. El día es el que pase quien llame
+   (en la pantalla `dia`, el día lunar: dia.empieza → dia.termina). Esto
+   da TODAS las del día, en orden de hora; cuántas se enseñan y cuál
+   tiene preferencia no está decidido (pendiente 56) y no se decide aquí.
+
+   Los mismos tres casos de tuCielo:
+   · hora exacta — los once cuerpos natales más el Ascendente y el Medio
+                   Cielo, con el instante de cada paso;
+   · franja      — solo los cuerpos (0030), cada uno como el arco de los
+                   dos extremos; cada línea dice si es segura (exacta hoy
+                   sea cual sea la hora dentro de la franja) y, si lo es,
+                   entre qué dos horas cae;
+   · sin dato    — nada.
+   --------------------------------------------------------------------- */
+export const NOMBRES_NATALES = { ...NOMBRES, ASC: 'Ascendente', MC: 'Medio Cielo' };
+
+const conNombres = (t) => ({ ...t, nombre_transita: NOMBRES[t.transita], nombre_natal: NOMBRES_NATALES[t.natal] });
+
+export function transitosDelDia(nacimiento, inicioMs, finMs) {
+  const r = cartaDelPerfil(nacimiento);
+  if (r.estado === 'sin_dato') return { estado: 'sin_dato' };
+  const k = r.carta;
+  if (r.estado === 'exacta') {
+    const natal = Object.fromEntries(Object.entries(k.cuerpos).map(([id, c]) => [id, c.longitud]));
+    natal.ASC = k.angulos.ASC;
+    natal.MC = k.angulos.MC;
+    return { estado: 'exacta', lineas: transitosExactos(natal, inicioMs, finMs).map(conNombres) };
+  }
+  const natal = Object.fromEntries(Object.entries(k.cuerpos).map(([id, c]) => [id, c.longitud]));
+  return {
+    estado: 'franja',
+    motivo_sin_angulos: k.motivo_sin_angulos,
+    lineas: transitosEnVentana(natal, inicioMs, finMs).map(conNombres)
+  };
+}
+
 if (typeof window !== 'undefined') {
   window.tuCielo = tuCielo;
+  window.transitosDelDia = transitosDelDia;
 }

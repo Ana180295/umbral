@@ -694,3 +694,139 @@ export function horasPlanetarias(ms, obs) {
     horas, actual: actual === -1 ? null : actual
   };
 }
+
+/* =====================================================================
+   11. LOS TRÁNSITOS EXACTOS DE UN INTERVALO — decisión 0041
+   Ana, 27 de noviembre de 2026: las líneas de tránsito del bloque B
+   cuentan la Luna, y cada tránsito sale SOLO EL DÍA EN QUE ES EXACTO, no
+   todo el tiempo que está en orbe. Por eso aquí no interviene ORBE: un
+   tránsito es exacto en el instante en que la longitud del cuerpo que
+   transita, menos el ángulo del aspecto, pasa por la longitud natal.
+
+   natal: { punto: longitud tropical }, con los puntos que haya (los
+   cuerpos, y ASC y MC si la hora es exacta). Transitan los once de
+   CUERPOS. Los aspectos son los cinco de ASPECTOS, con signo (60 y 300
+   son los dos sextiles, como en la sección 8). Da cada paso exacto con
+   inicioMs ≤ instante < finMs, ordenados por instante.
+
+   LA REJILLA ESTÁ ANCLADA AL RELOJ, como en la sección 9: los puntos de
+   muestreo son horas enteras desde 1970, y cada cambio de signo de la
+   desviación se afina por bisección hasta 1 ms. Así el mismo tránsito da
+   el mismo instante se calcule el día desde donde se calcule.
+
+   POR QUÉ BASTA UNA HORA. El cuerpo más rápido, la Luna, va a menos de
+   0,7° por hora: la desviación no puede dar una vuelta entre dos
+   muestras, y dos pasos del mismo cuerpo por el mismo aspecto al mismo
+   punto están separados por días (la Luna tarda unos 27 en volver). El
+   único paso que puede perderse es el de un planeta que se para justo
+   encima de un punto y da la vuelta dentro de la misma hora, sin llegar
+   a cruzarlo de lado a lado: entonces no hay instante exacto que dar.
+   pruebas/transitos.test.mjs lo compara con un barrido minuto a minuto.
+
+   Quirón fuera de 1900-2100 no tiene longitud: sus muestras nulas se
+   saltan, igual que en el resto del módulo.
+   ===================================================================== */
+const PASO_TRANSITOS_MS = 3600e3;
+
+function rejillaDeTransitos(inicioMs, finMs) {
+  const t0 = Math.floor(inicioMs / PASO_TRANSITOS_MS) * PASO_TRANSITOS_MS;
+  const t1 = Math.ceil(finMs / PASO_TRANSITOS_MS) * PASO_TRANSITOS_MS;
+  const rejilla = [];
+  for (let t = t0; t <= t1; t += PASO_TRANSITOS_MS) rejilla.push(t);
+  return rejilla;
+}
+
+/* Los instantes, dentro de [inicioMs, finMs), en que el cuerpo pasa por
+   ln + theta. L son sus longitudes en la rejilla, ya calculadas. */
+function pasosExactos(cuerpo, rejilla, L, ln, theta, inicioMs, finMs) {
+  const f = (t) => desviacion(norm(longitudTropical(cuerpo, t) - ln), theta);
+  const pasos = [];
+  for (let i = 1; i < rejilla.length; i++) {
+    if (L[i - 1] === null || L[i] === null) continue;
+    const d0 = desviacion(norm(L[i - 1] - ln), theta), d1 = desviacion(norm(L[i] - ln), theta);
+    /* Un cambio de signo de verdad, no el salto de +180 a −180. */
+    if ((d0 < 0) === (d1 < 0) || Math.abs(d1 - d0) >= 90) continue;
+    let a = rejilla[i - 1], b = rejilla[i], fa = d0;
+    while (b - a > 1) {
+      const m = Math.floor((a + b) / 2), fm = f(m);
+      if ((fm < 0) === (fa < 0)) { a = m; fa = fm; } else b = m;
+    }
+    if (b >= inicioMs && b < finMs) pasos.push(b);
+  }
+  return pasos;
+}
+
+const doblar = (theta) => (theta > 180 ? 360 - theta : theta);
+const esNumero = (x) => typeof x === 'number' && Number.isFinite(x);
+
+export function transitosExactos(natal, inicioMs, finMs) {
+  if (!(finMs > inicioMs)) throw new Error('transitosExactos: el final del intervalo tiene que ser posterior al principio');
+  const puntos = Object.entries(natal).filter(([, l]) => esNumero(l));
+  const rejilla = rejillaDeTransitos(inicioMs, finMs);
+  const salida = [];
+  for (const cuerpo of CUERPOS) {
+    const L = rejilla.map((t) => longitudTropical(cuerpo, t));
+    for (const [punto, ln] of puntos) for (const [theta, aspecto] of ANGULOS_CON_SIGNO) {
+      for (const instante of pasosExactos(cuerpo, rejilla, L, ln, theta, inicioMs, finMs)) {
+        salida.push({ transita: cuerpo, natal: punto, aspecto, angulo: doblar(theta), instante });
+      }
+    }
+  }
+  return salida.sort((p, q) => p.instante - q.instante);
+}
+
+/* SIN HORA EXACTA (decisión 0030): cada punto natal no es una longitud
+   sino un arco, { desde, hasta }, el de los dos extremos de la franja.
+   Un tránsito puede ser exacto hoy si lo que recorre hoy el cuerpo que
+   transita (menos el ángulo del aspecto) toca ese arco; y es SEGURO si
+   lo recorre entero, porque entonces el paso cae hoy sea cual sea la
+   hora de nacimiento dentro de la franja. Lo seguro da el instante como
+   «entre» el paso por un extremo y el paso por el otro; lo que no es
+   seguro no da instante, porque depende de la hora.
+
+   Lo recorrido se mide en la rejilla horaria más los dos bordes del
+   intervalo, desenrollando la vuelta: en un día ningún cuerpo recorre
+   ni 20°, así que el arco natal (unos 2° como mucho, el de la Luna en
+   una franja) solo puede tocarlo sin dar la vuelta. */
+export function transitosEnVentana(natal, inicioMs, finMs) {
+  if (!(finMs > inicioMs)) throw new Error('transitosEnVentana: el final del intervalo tiene que ser posterior al principio');
+  const puntos = Object.entries(natal).filter(([, v]) => v && esNumero(v.desde) && esNumero(v.hasta));
+  const rejilla = rejillaDeTransitos(inicioMs, finMs);
+  const dentro = rejilla.filter((t) => t > inicioMs && t < finMs);
+  const muestras = [inicioMs, ...dentro, finMs];
+  const salida = [];
+  for (const cuerpo of CUERPOS) {
+    const L = rejilla.map((t) => longitudTropical(cuerpo, t));
+    const LM = muestras.map((t) => longitudTropical(cuerpo, t));
+    if (LM.some((x) => x === null)) continue;          /* Quirón en el borde de su rango */
+    for (const [punto, { desde, hasta }] of puntos) {
+      const ancho = desviacion(norm(hasta - desde), 0);  /* con signo: el natal pudo ir hacia atrás */
+      const arco = [Math.min(0, ancho), Math.max(0, ancho)];
+      for (const [theta, aspecto] of ANGULOS_CON_SIGNO) {
+        /* Lo recorrido, respecto a `desde`, desenrollado. */
+        const u = [];
+        for (const l of LM) {
+          let x = desviacion(norm(l - desde), theta);
+          if (u.length) { while (x - u[u.length - 1] > 180) x -= 360; while (x - u[u.length - 1] < -180) x += 360; }
+          u.push(x);
+        }
+        const lo = Math.min(...u), hi = Math.max(...u);
+        if (hi < arco[0] || lo > arco[1]) continue;
+        const seguro = lo <= arco[0] && hi >= arco[1];
+        let instante = null;
+        if (seguro) {
+          const a = pasosExactos(cuerpo, rejilla, L, desde, theta, inicioMs, finMs)[0];
+          const b = pasosExactos(cuerpo, rejilla, L, hasta, theta, inicioMs, finMs)[0];
+          /* Si un extremo se toca sin cruzarse (el cuerpo se para justo
+             ahí), no hay instante que dar para él. */
+          if (a !== undefined && b !== undefined) instante = { entre: [Math.min(a, b), Math.max(a, b)] };
+        }
+        salida.push({ transita: cuerpo, natal: punto, aspecto, angulo: doblar(theta), seguro, instante });
+      }
+    }
+  }
+  const orden = (p, q) => (q.seguro - p.seguro)
+    || ((p.instante ? p.instante.entre[0] : 0) - (q.instante ? q.instante.entre[0] : 0))
+    || (CUERPOS.indexOf(p.transita) - CUERPOS.indexOf(q.transita));
+  return salida.sort(orden);
+}

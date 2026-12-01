@@ -54,3 +54,8 @@ La segunda parte: `ORBE` (1°) se validó con tránsitos del día contra la cart
 natal y se aplica también entre los cuerpos de la propia carta. Las líneas de
 tránsito del bloque B (debate A, decidido el mismo día) usan justo el cálculo
 con que se validó; la aplicación natal↔natal sigue sin validar por separado.
+
+> **Nota del 27 de noviembre de 2026.** Las líneas de tránsito del bloque B ya no
+> usan `ORBE`: Ana decidió que cada tránsito salga solo el día en que es exacto,
+> y un paso exacto no tiene orbe (decisión 0041). La segunda parte del 44 sigue
+> abierta igual.
