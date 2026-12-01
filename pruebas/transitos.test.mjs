@@ -185,3 +185,71 @@ test('11 — un arco de anchura cero da lo mismo que la hora exacta, también en
   const corto = C.transitosEnVentana({ [e.natal]: { desde: NATAL[e.natal], hasta: NATAL[e.natal] } }, e.instante - 5 * 60e3, e.instante + 5 * 60e3);
   assert.deepEqual(corto.map(clave), [clave(e)]);
 });
+
+/* --- decisión 0042, 30 de noviembre: qué se enseña y con qué frase ------ */
+const horaMadrid = (ms) => new Date(ms).toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' });
+const LUNA = await import('../app/js/luna.js');
+const OBS = LUNA.observador({ lat: 39.005556, lon: -1.862222, altitud: 674 });
+const diaDe = (ms) => LUNA.diaLunar(ms, OBS);
+
+test('12 — la regla de Ana: primero tu Sol, tu Luna o tu Ascendente; a igualdad, lo más lento; dos, en orden de hora', () => {
+  const frases = (ms, precision = 'exacta', hora = d.hora) => {
+    const dl = diaDe(ms);
+    return T.elegirLineas(T.transitosDelDia(nac(precision, hora), dl.empieza, dl.termina).lineas).map((l) => T.fraseDeLinea(l, horaMadrid));
+  };
+  /* 17 de noviembre: cinco tránsitos. Gana el único a un punto personal (la
+     Luna sobre tu Luna) y, entre los demás, el más lento (Urano). */
+  assert.deepEqual(frases(Date.UTC(2026, 10, 17, 18)), [
+    'Hoy, a las 17:25, Urano forma una conjunción con tu Venus.',
+    'Hoy, a las 19:35, la Luna forma una conjunción con tu Luna.'
+  ]);
+  /* 21 de noviembre: nueve. Dos tocan puntos personales (tu Ascendente, tu
+     Luna); Júpiter, más lento, se queda fuera porque toca tu Mercurio. */
+  assert.deepEqual(frases(Date.UTC(2026, 10, 21, 18)), [
+    'Hoy, a las 20:29, la Luna forma un sextil con tu Ascendente.',
+    'Hoy, a las 14:22, Marte forma una oposición con tu Luna.'
+  ]);
+  /* 14 de noviembre: ninguno exacto con la hora exacta; con franja, una dudosa. */
+  assert.deepEqual(frases(Date.UTC(2026, 10, 14, 18)), []);
+  assert.deepEqual(frases(Date.UTC(2026, 10, 14, 18), 'franja', '06:00'), [
+    'Puede que hoy Urano forme una conjunción con tu Venus: depende de tu hora de nacimiento, que no es exacta.'
+  ]);
+});
+
+test('13 — las frases: artículo de cada aspecto, «entre» con franja, una hora si coinciden, y sin «Hoy» otro día', () => {
+  const base = { transita: 'Moon', natal: 'Sun', instante: Date.UTC(2026, 10, 20, 13, 48) };
+  const f = (l, esHoy) => T.fraseDeLinea({ ...base, ...l }, horaMadrid, esHoy);
+  assert.equal(f({ aspecto: 'cuadratura' }), 'Hoy, a las 14:48, la Luna forma una cuadratura con tu Sol.');
+  assert.equal(f({ aspecto: 'conjunción' }), 'Hoy, a las 14:48, la Luna forma una conjunción con tu Sol.');
+  assert.equal(f({ aspecto: 'oposición' }), 'Hoy, a las 14:48, la Luna forma una oposición con tu Sol.');
+  assert.equal(f({ aspecto: 'trígono', transita: 'Sun', natal: 'MC' }), 'Hoy, a las 14:48, el Sol forma un trígono con tu Medio Cielo.');
+  assert.equal(f({ aspecto: 'sextil', transita: 'Chiron', natal: 'ASC' }, false), 'A las 14:48, Quirón forma un sextil con tu Ascendente.');
+  const a = Date.UTC(2026, 10, 20, 13, 10), b = Date.UTC(2026, 10, 20, 13, 52);
+  assert.equal(f({ aspecto: 'trígono', seguro: true, instante: { entre: [a, b] } }), 'Hoy, entre las 14:10 y las 14:52, la Luna forma un trígono con tu Sol.');
+  assert.equal(f({ aspecto: 'trígono', seguro: true, instante: { entre: [a, a + 20e3] } }), 'Hoy, a las 14:10, la Luna forma un trígono con tu Sol.');
+  assert.equal(f({ aspecto: 'trígono', seguro: true, instante: null }), 'Hoy la Luna forma un trígono con tu Sol.');
+  assert.equal(f({ aspecto: 'sextil', seguro: false, instante: null }, false),
+    'Puede que ese día la Luna forme un sextil con tu Sol: depende de tu hora de nacimiento, que no es exacta.');
+});
+
+test('14 — a igualdad, la segura antes que la dudosa', () => {
+  const l = (transita, natal, seguro, t) => ({ transita, natal, aspecto: 'sextil', seguro, instante: seguro ? { entre: [t, t] } : null });
+  const r = T.elegirLineas([l('Moon', 'Sun', false, 0), l('Moon', 'Moon', true, 5e3), l('Moon', 'Venus', true, 1e3)]);
+  assert.deepEqual(r.map((x) => x.natal), ['Moon', 'Sun']);
+});
+
+test('15 — en la app, las líneas van al bloque B y nunca al A (0015: lo que cambia hoy, al cerrar el día)', () => {
+  const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
+  const cuerpo = html.slice(html.indexOf('async function pintarTransitos'), html.indexOf('casillaCerrarDia.addEventListener'));
+  assert.match(cuerpo, /zonaBloqueB\.appendChild\(construirFichaDeDato\("transitos"/);
+  assert.doesNotMatch(cuerpo, /zonaBloqueA/);
+});
+
+test('16 — con el día lunar pasado de fecha, el día de la semana se dice una vez', () => {
+  const hora = (ms) => `${horaMadrid(ms)} del viernes`;
+  const a = Date.UTC(2026, 10, 27, 14, 4), b = Date.UTC(2026, 10, 27, 16, 9);
+  assert.equal(T.fraseDeLinea({ transita: 'Mercury', natal: 'Sun', aspecto: 'trígono', seguro: true, instante: { entre: [a, b] } }, hora, false),
+    'Entre las 15:04 y las 17:09 del viernes, Mercurio forma un trígono con tu Sol.');
+  assert.equal(T.fraseDeLinea({ transita: 'Mercury', natal: 'Sun', aspecto: 'trígono', instante: a }, hora, true),
+    'Hoy, a las 15:04 del viernes, Mercurio forma un trígono con tu Sol.');
+});

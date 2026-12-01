@@ -365,6 +365,28 @@ de origen comprobado. Y no dice dónde empieza el día: la salida del Sol es la
 decisión del 18 de noviembre, no su texto. Candidato a segunda fuente para las
 horas desiguales: William Lilly, *Christian Astrology* (1647), sin cotejar.
 
+### Tránsitos — **abierto el 30 de noviembre de 2026 (decisiones 0041 y 0042)**
+
+Las líneas de tránsito del bloque B (`transitos`, en «Las fichas»). La fuente
+da solo **la definición**: un tránsito es el paso de un planeta por los lugares
+de la carta natal. Todo lo demás es decisión de Ana y se dice como tal: que
+cuente la Luna, que cada tránsito salga solo el día exacto, que se enseñen dos
+con preferencia por lo que toca el Sol, la Luna o el Ascendente natales, y que
+con franja salgan también las dudosas, avisando.
+
+Por qué esta fuente y no otra. La obra moderna de referencia sobre tránsitos,
+uno por uno, es la de Robert Hand (1976), y sigue **SIN VERIFICAR**: no está en
+abierto, solo en préstamo. Se buscó una obra en dominio público que se pudiera
+leer entera, y la encontrada es un manual de Sepharial de 1920, transcrito en
+Gutenberg, con un capítulo dedicado a los efectos de los tránsitos. Se queda en
+**DÉBIL**: se ha leído la transcripción, no la imagen de página, y la única
+entrada de catálogo es de otra edición.
+
+Lo que la fuente **no** da, y por eso la app no dice: qué significa cada
+tránsito. Sepharial habla de efectos, en el lenguaje de su época, y la regla 0.2
+impide repetirlos. Ningún texto de lo que «implica» un tránsito llega a pantalla
+sin una fuente leída para ese tránsito en concreto.
+
 ### Biorritmos — **control negativo del proyecto**
 
 - Tres senos de periodo fijo desde el nacimiento: 23 (físico), 28 (emocional),
@@ -789,6 +811,25 @@ encima de esta sección es el razonamiento, y ese sí se escribe aquí.*
 - *Verificado:* 25 de agosto de 2026 · registro del editor y catálogo para la 2.ª ed.; la 1.ª consta con ISBN y pie Ascella en registro agregado, y el libro declara ejemplar depositado en la British Library, pero no se ha cotejado contra su catálogo
 
 *Aviso al citar:* Ascella Publications era la editorial de la propia Houlding: la 1.ª ed. era en la práctica autoedición, de ahí que apenas se catalogara. Y circulan transcripciones de la página de créditos de la 2.ª ed. con el apellido escrito «Boulding»; no se ha podido determinar si es errata del libro o del reconocimiento óptico, así que no se afirma ninguna de las dos. Sobre el nivel4 (26 de agosto de 2026): se deja vacío a propósito. La práctica documentada de los astrólogos grecorromanos calculando horóscopos ya incluye el reparto en doce lugares por signos enteros — es el mismo episodio histórico que `zodiaco_tropical`, no uno independiente, y su etnografía completa vive en el nivel4 de ese dato.
+
+### Tránsitos · `transitos`
+
+**VERIFICADO DÉBIL** · clase ① Medición física · bloque B, solo al cerrar el día
+
+- **Nivel 1 · qué es.** Un tránsito es el paso de un cuerpo del cielo de hoy por el lugar que ocupaba un cuerpo o un punto de tu carta natal, o por uno de los cinco aspectos a ese lugar: conjunción, sextil, cuadratura, trígono u oposición.
+- **Nivel 3 · cómo se cuenta y de dónde sale.** Aquí cada tránsito sale solo el día en que es exacto, y cuentan los once cuerpos, la Luna incluida; con la hora exacta de nacimiento, también tu Ascendente y tu Medio Cielo. Se enseñan dos: primero los que tocan tu Sol, tu Luna o tu Ascendente, después tu Medio Cielo y luego el resto; a igualdad, el cuerpo más lento. Si tu hora de nacimiento es una franja, hay tránsitos que pueden ser exactos hoy o no según la hora, y se dice.
+- **Nivel 4 · qué se hacía con esto.** Vacío a propósito.
+- **Nivel 5 · quién discute qué.** La definición es la de Sepharial (1920): el paso de un planeta por los lugares de la carta natal. Él cuenta sobre todo los tránsitos de los planetas lentos por el Sol, la Luna, el Ascendente y el Medio Cielo. Contar también la Luna que transita, y todos los puntos de la carta, es una decisión de esta app, no suya. Sepharial atribuye efectos a los tránsitos; la app no repite ninguno.
+
+**Ficha**
+
+- *Autor:* Sepharial (Walter Gorn Old, 1864-1929)
+- *Título:* Astrology: How to Make and Read Your Own Horoscope
+- *Publicación:* Edición revisada y ampliada. Chicago: Advanced Thought Pub. Co., 1920. Dominio público
+- *Dónde, dentro de la obra:* Sección IV («The Stars in Their Courses»), cap. II («The Effects of Transits»)
+- *Verificado:* 30 de noviembre de 2026 · Project Gutenberg, libro electrónico n.º 46963 (transcripción de la edición de 1920, con su página de créditos) · y Center for Research Libraries, OCLC 1055286633 (ejemplar de la Library of Congress, Houdini Collection), que es de otra edición: Filadelfia, David McKay, [1913?], 126 pp.
+
+*Aviso al citar:* Leído en la transcripción de Gutenberg con la herramienta web, no en imagen de página: no hay número de página que dar. La única entrada de catálogo encontrada es de otra edición y con la fecha entre corchetes; por eso DÉBIL. Hand, Planets in Transit (1976), sigue SIN VERIFICAR: no está en abierto (Open Library solo lo presta).
 
 ### Tzolk'in · `tzolkin`
 

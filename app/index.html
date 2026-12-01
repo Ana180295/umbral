@@ -2247,6 +2247,8 @@ function pintarTradiciones(ms, diaVisto, enElDiaDeHoy) {
     }
   }
 
+  if (diaVisto) pintarTransitos(diaVisto, enElDiaDeHoy);
+
   /* La casilla de cierre (0023): solo existe cuando la fecha mostrada es
      hoy. Sin ella, un día pasado enseña el bloque B directamente — no hay
      puerta que cruzar.
@@ -2261,6 +2263,41 @@ function pintarTradiciones(ms, diaVisto, enElDiaDeHoy) {
 
   const bloqueBVisible = !enElDiaDeHoy || diaAbiertoManualmente;
   zonaBloqueB.hidden = !bloqueBVisible;
+}
+
+/* Las líneas de tránsito del día — decisiones 0041 y 0042. Van al bloque
+   B: cambian cada día, así que solo se ven al cerrar el día (0015). Dos
+   líneas, elegidas por la regla de Ana (primero lo que toca tu Sol, tu Luna
+   o tu Ascendente), en la frase que eligió («Hoy, a las 14:48, la Luna
+   forma una cuadratura con tu Sol»). Sin perfil de nacimiento, nada.
+   El perfil se lee de IndexedDB, que es asíncrono: si mientras tanto se ha
+   pintado otro día, esta llamada ya no pinta. */
+let turnoTransitos = 0;
+async function pintarTransitos(diaVisto, enElDiaDeHoy) {
+  const turno = ++turnoTransitos;
+  const dato = (window.FUENTES || {}).transitos;
+  const visibles = window.ESTADOS_VISIBLES || ["fuerte", "debil"];
+  if (!dato || !visibles.includes(dato.estado) || !window.transitosDelDia) return;
+  let perfil;
+  try { perfil = await leerPerfilLocal(); } catch (err) { return; }
+  if (turno !== turnoTransitos || !perfil || !perfil.nacimiento) return;
+  let r;
+  try { r = window.transitosDelDia(perfil.nacimiento, diaVisto.empieza, diaVisto.termina); }
+  catch (err) { console.error("[tránsitos]", err); return; }
+  if (r.estado === "sin_dato") return;
+  /* El día lunar pasa de fecha: una hora del día siguiente lleva su día. */
+  const fecha = new Intl.DateTimeFormat("es-ES", { timeZone: ZONA, year: "numeric", month: "numeric", day: "numeric" });
+  const reloj = new Intl.DateTimeFormat("es-ES", { timeZone: ZONA, hour: "2-digit", minute: "2-digit" });
+  const semana = new Intl.DateTimeFormat("es-ES", { timeZone: ZONA, weekday: "long" });
+  const primerDia = fecha.format(new Date(diaVisto.empieza));
+  const hora = (ms) => fecha.format(new Date(ms)) === primerDia
+    ? reloj.format(new Date(ms))
+    : `${reloj.format(new Date(ms))} del ${semana.format(new Date(ms))}`;
+  const lineas = window.elegirLineas(r.lineas);
+  const cifra = lineas.length
+    ? lineas.map((l) => window.fraseDeLinea(l, hora, enElDiaDeHoy)).join("<br>")
+    : (enElDiaDeHoy ? "Hoy no hay ningún tránsito exacto." : "Ese día no hay ningún tránsito exacto.");
+  zonaBloqueB.appendChild(construirFichaDeDato("transitos", dato, cifra, false, null));
 }
 
 casillaCerrarDia.addEventListener("change", () => {

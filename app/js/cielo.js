@@ -175,7 +175,74 @@ export function transitosDelDia(nacimiento, inicioMs, finMs) {
   };
 }
 
+/* ---------------------------------------------------------------------
+   LAS LÍNEAS QUE SE ENSEÑAN — decisión 0042
+   Ana, 30 de noviembre de 2026:
+   1. «Dejamos primero mi Sol, Luna o Ascendente»: gana lo que toca el
+      Sol, la Luna o el Ascendente natales; después el Medio Cielo; luego
+      el resto. A igualdad, el cuerpo más lento. Se enseñan dos.
+   2. La frase, la forma C: «Hoy, a las 14:48, la Luna forma una
+      cuadratura con tu Sol». Solo el hecho calculado, sin interpretar.
+   3. Con franja, «enseñamos también las dudosas, aclarando que no es
+      exacto».
+   Desempate que no decidió Ana y se dice aquí: a igualdad de punto y de
+   lentitud, la que llega antes. Una dudosa no tiene hora, así que va
+   detrás de cualquier segura (la ronda de mutación del 30 de noviembre
+   lo vio: un desempate «segura antes que dudosa» no cambiaba nada).
+   Las dos elegidas se enseñan en orden de hora; las dudosas, sin hora,
+   al final.
+   --------------------------------------------------------------------- */
+const PERSONALES = ['Sun', 'Moon', 'ASC'];
+const peso = (natal) => (PERSONALES.includes(natal) ? 0 : natal === 'MC' ? 1 : 2);
+/* De lo más lento a lo más rápido, por grupos: los de la página de la
+   exploración del 19-21 de noviembre. */
+const LENTITUD = { Pluto: 0, Neptune: 0, Uranus: 0, Chiron: 1, Saturn: 2, Jupiter: 2, Mars: 3, Venus: 3, Mercury: 3, Sun: 4, Moon: 5 };
+const desdeCuando = (l) => (typeof l.instante === 'number' ? l.instante : l.instante ? l.instante.entre[0] : Infinity);
+
+export function elegirLineas(lineas, cuantas = 2) {
+  return [...lineas]
+    .sort((p, q) => peso(p.natal) - peso(q.natal) || LENTITUD[p.transita] - LENTITUD[q.transita]
+      || desdeCuando(p) - desdeCuando(q))
+    .slice(0, cuantas)
+    .sort((p, q) => desdeCuando(p) - desdeCuando(q));
+}
+
+const SUJETO = { Sun: 'el Sol', Moon: 'la Luna', Mercury: 'Mercurio', Venus: 'Venus', Mars: 'Marte', Jupiter: 'Júpiter', Saturn: 'Saturno', Uranus: 'Urano', Neptune: 'Neptuno', Pluto: 'Plutón', Chiron: 'Quirón' };
+const CON_ARTICULO = { conjunción: 'una conjunción', sextil: 'un sextil', cuadratura: 'una cuadratura', trígono: 'un trígono', oposición: 'una oposición' };
+const mayuscula = (t) => t[0].toUpperCase() + t.slice(1);
+/* «entre las 15:04 y las 17:09 del viernes», no «entre las 15:04 del viernes
+   y las 17:09 del viernes». */
+function entreHoras(a, b) {
+  const dia = (h) => (h.includes(' del ') ? h.slice(h.indexOf(' del ')) : '');
+  if (dia(a) && dia(a) === dia(b)) return `entre las ${a.slice(0, -dia(a).length)} y las ${b}`;
+  return `entre las ${a} y las ${b}`;
+}
+
+/* `hora` convierte un instante en «14:48» (o «14:22 del domingo» si el día
+   lunar ya ha pasado de fecha); la pone quien llama, con la zona de la
+   pantalla. `esHoy` decide «Hoy» o nada: un día pasado no es hoy. Si las dos
+   horas de una franja segura dan el mismo minuto, se dice una sola. */
+export function fraseDeLinea(l, hora, esHoy = true) {
+  const quien = SUJETO[l.transita], que = CON_ARTICULO[l.aspecto], aQuien = `tu ${NOMBRES_NATALES[l.natal]}`;
+  if (l.seguro === false) {
+    return `${esHoy ? 'Puede que hoy' : 'Puede que ese día'} ${quien} forme ${que} con ${aQuien}: depende de tu hora de nacimiento, que no es exacta.`;
+  }
+  /* Seguro sin hora: un extremo del arco se toca sin cruzarse (carta.js
+     §11). Pasa poquísimo; se dice el hecho sin inventar la hora. */
+  if (!l.instante) return `${esHoy ? 'Hoy' : 'Ese día'} ${quien} forma ${que} con ${aQuien}.`;
+  const cuando = typeof l.instante === 'number'
+    ? `a las ${hora(l.instante)}`
+    : hora(l.instante.entre[0]) === hora(l.instante.entre[1])
+      ? `a las ${hora(l.instante.entre[0])}`
+      : entreHoras(hora(l.instante.entre[0]), hora(l.instante.entre[1]));
+  return esHoy
+    ? `Hoy, ${cuando}, ${quien} forma ${que} con ${aQuien}.`
+    : `${mayuscula(cuando)}, ${quien} forma ${que} con ${aQuien}.`;
+}
+
 if (typeof window !== 'undefined') {
   window.tuCielo = tuCielo;
   window.transitosDelDia = transitosDelDia;
+  window.elegirLineas = elegirLineas;
+  window.fraseDeLinea = fraseDeLinea;
 }

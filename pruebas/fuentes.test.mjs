@@ -263,7 +263,8 @@ test('toda clave de fuentes.js aparece en el motor: carta.js o hoja-de-cielo.mjs
     casas: ['sistemas', 'casaDe'],
     tzolkin: ['TZ_N', 'tzolkin'],
     calendario_islamico: ['islamic'],
-    numerologia: ['numerolog', 'nombre_completo']
+    numerologia: ['numerolog', 'nombre_completo'],
+    transitos: ['transitosExactos']
   };
 
   const huerfanas = [];

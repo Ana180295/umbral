@@ -572,6 +572,58 @@ export const FUENTES = {
       "independiente, y su etnografía completa vive en el nivel4 de ese dato."
   },
 
+  /* Los tránsitos — decisiones 0041 y 0042, 27 y 30 de noviembre de 2026.
+     No son una tradición con nivel2 propio en la lista de cifras: la cifra
+     son las líneas de tu carta, y las pinta pintarTransitos() en el bloque
+     B. Sepharial da la definición de tránsito; lo que la app hace con ella
+     (contar la Luna, solo el día exacto, cuáles se enseñan) es de Ana y se
+     dice como tal. */
+  transitos: {
+    nombre: "Tránsitos",
+    clase: 1,
+    bloque: "B",
+    estado: "debil",
+    nivel1:
+      "Un tránsito es el paso de un cuerpo del cielo de hoy por el lugar que " +
+      "ocupaba un cuerpo o un punto de tu carta natal, o por uno de los cinco " +
+      "aspectos a ese lugar: conjunción, sextil, cuadratura, trígono u oposición.",
+    nivel3:
+      "Aquí cada tránsito sale solo el día en que es exacto, y cuentan los once " +
+      "cuerpos, la Luna incluida; con la hora exacta de nacimiento, también tu " +
+      "Ascendente y tu Medio Cielo. Se enseñan dos: primero los que tocan tu Sol, " +
+      "tu Luna o tu Ascendente, después tu Medio Cielo y luego el resto; a " +
+      "igualdad, el cuerpo más lento. Si tu hora de nacimiento es una franja, " +
+      "hay tránsitos que pueden ser exactos hoy o no según la hora, y se dice.",
+    nivel4: null,
+    nivel5:
+      "La definición es la de Sepharial (1920): el paso de un planeta por los " +
+      "lugares de la carta natal. Él cuenta sobre todo los tránsitos de los " +
+      "planetas lentos por el Sol, la Luna, el Ascendente y el Medio Cielo. " +
+      "Contar también la Luna que transita, y todos los puntos de la carta, es " +
+      "una decisión de esta app, no suya. Sepharial atribuye efectos a los " +
+      "tránsitos; la app no repite ninguno.",
+    ficha: {
+      autor: "Sepharial (Walter Gorn Old, 1864-1929)",
+      titulo: "Astrology: How to Make and Read Your Own Horoscope",
+      publicacion:
+        "Edición revisada y ampliada. Chicago: Advanced Thought Pub. Co., 1920. " +
+        "Dominio público",
+      capitulo: "Sección IV («The Stars in Their Courses»), cap. II («The Effects of Transits»)",
+      verificado_en:
+        "30 de noviembre de 2026 · Project Gutenberg, libro electrónico n.º 46963 " +
+        "(transcripción de la edición de 1920, con su página de créditos) · y " +
+        "Center for Research Libraries, OCLC 1055286633 (ejemplar de la Library " +
+        "of Congress, Houdini Collection), que es de otra edición: Filadelfia, " +
+        "David McKay, [1913?], 126 pp."
+    },
+    aviso:
+      "Leído en la transcripción de Gutenberg con la herramienta web, no en " +
+      "imagen de página: no hay número de página que dar. La única entrada de " +
+      "catálogo encontrada es de otra edición y con la fecha entre corchetes; " +
+      "por eso DÉBIL. Hand, Planets in Transit (1976), sigue SIN VERIFICAR: no " +
+      "está en abierto (Open Library solo lo presta)."
+  },
+
   /* --- clase ② · cuenta desde un origen declarado ------------------ */
 
   tzolkin: {
