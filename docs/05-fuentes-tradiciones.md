@@ -382,10 +382,14 @@ Gutenberg, con un capítulo dedicado a los efectos de los tránsitos. Se queda e
 **DÉBIL**: se ha leído la transcripción, no la imagen de página, y la única
 entrada de catálogo es de otra edición.
 
-Lo que la fuente **no** da, y por eso la app no dice: qué significa cada
-tránsito. Sepharial habla de efectos, en el lenguaje de su época, y la regla 0.2
-impide repetirlos. Ningún texto de lo que «implica» un tránsito llega a pantalla
-sin una fuente leída para ese tránsito en concreto.
+Lo que significa cada tránsito (decisión 0043, 1 de diciembre): Ana quiere
+saberlo, contado como lectura de la tradición («la tradición lo lee como…»),
+solo en lo que toca al carácter y al ánimo, y solo de los tránsitos que tienen
+texto propio en una fuente leída. Hoy son dos familias: la Luna con el Sol natal
+(las cuatro partes del mes lunar de Ptolomeo) y los pasos de los planetas lentos
+por Venus y Mercurio que describe Sepharial. Las lecturas natales de cada pareja
+(Heindel, 1918) no van aquí, sino a «Tu cielo». Lo demás espera a Hand. Las
+fuentes de cada texto van con él, en `app/js/significados.js`.
 
 ### Biorritmos — **control negativo del proyecto**
 
@@ -817,7 +821,7 @@ encima de esta sección es el razonamiento, y ese sí se escribe aquí.*
 **VERIFICADO DÉBIL** · clase ① Medición física · bloque B, solo al cerrar el día
 
 - **Nivel 1 · qué es.** Un tránsito es el paso de un cuerpo del cielo de hoy por el lugar que ocupaba un cuerpo o un punto de tu carta natal, o por uno de los cinco aspectos a ese lugar: conjunción, sextil, cuadratura, trígono u oposición.
-- **Nivel 3 · cómo se cuenta y de dónde sale.** Aquí cada tránsito sale solo el día en que es exacto, y cuentan los once cuerpos, la Luna incluida; con la hora exacta de nacimiento, también tu Ascendente y tu Medio Cielo. Se enseñan dos: primero los que tocan tu Sol, tu Luna o tu Ascendente, después tu Medio Cielo y luego el resto; a igualdad, el cuerpo más lento. Si tu hora de nacimiento es una franja, hay tránsitos que pueden ser exactos hoy o no según la hora, y se dice.
+- **Nivel 3 · cómo se cuenta y de dónde sale.** Aquí cada tránsito sale solo el día en que es exacto, y cuentan los once cuerpos, la Luna incluida; con la hora exacta de nacimiento, también tu Ascendente y tu Medio Cielo. Se enseñan dos: primero los que tocan tu Sol, tu Luna o tu Ascendente, después tu Medio Cielo y luego el resto; a igualdad, el cuerpo más lento. Si tu hora de nacimiento es una franja, hay tránsitos que pueden ser exactos hoy o no según la hora, y se dice. Un aspecto es creciente si el cuerpo de hoy va por delante de tu punto, camino de ponerse enfrente, y menguante si ya ha pasado por enfrente y vuelve a juntarse con él; la conjunción y la oposición no son ni lo uno ni lo otro.
 - **Nivel 4 · qué se hacía con esto.** Vacío a propósito.
 - **Nivel 5 · quién discute qué.** La definición es la de Sepharial (1920): el paso de un planeta por los lugares de la carta natal. Él cuenta sobre todo los tránsitos de los planetas lentos por el Sol, la Luna, el Ascendente y el Medio Cielo. Contar también la Luna que transita, y todos los puntos de la carta, es una decisión de esta app, no suya. Sepharial atribuye efectos a los tránsitos; la app no repite ninguno.
 

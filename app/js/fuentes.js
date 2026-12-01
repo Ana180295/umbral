@@ -593,7 +593,11 @@ export const FUENTES = {
       "Ascendente y tu Medio Cielo. Se enseñan dos: primero los que tocan tu Sol, " +
       "tu Luna o tu Ascendente, después tu Medio Cielo y luego el resto; a " +
       "igualdad, el cuerpo más lento. Si tu hora de nacimiento es una franja, " +
-      "hay tránsitos que pueden ser exactos hoy o no según la hora, y se dice.",
+      "hay tránsitos que pueden ser exactos hoy o no según la hora, y se dice. " +
+      "Un aspecto es creciente si el cuerpo de hoy va por delante de tu punto, " +
+      "camino de ponerse enfrente, y menguante si ya ha pasado por enfrente y " +
+      "vuelve a juntarse con él; la conjunción y la oposición no son ni lo uno " +
+      "ni lo otro.",
     nivel4: null,
     nivel5:
       "La definición es la de Sepharial (1920): el paso de un planeta por los " +

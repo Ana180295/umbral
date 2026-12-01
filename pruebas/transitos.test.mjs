@@ -206,7 +206,7 @@ test('12 — la regla de Ana: primero tu Sol, tu Luna o tu Ascendente; a igualda
   /* 21 de noviembre: nueve. Dos tocan puntos personales (tu Ascendente, tu
      Luna); Júpiter, más lento, se queda fuera porque toca tu Mercurio. */
   assert.deepEqual(frases(Date.UTC(2026, 10, 21, 18)), [
-    'Hoy, a las 20:29, la Luna forma un sextil con tu Ascendente.',
+    'Hoy, a las 20:29, la Luna forma un sextil menguante con tu Ascendente.',
     'Hoy, a las 14:22, Marte forma una oposición con tu Luna.'
   ]);
   /* 14 de noviembre: ninguno exacto con la hora exacta; con franja, una dudosa. */
@@ -241,7 +241,7 @@ test('14 — a igualdad, la segura antes que la dudosa', () => {
 test('15 — en la app, las líneas van al bloque B y nunca al A (0015: lo que cambia hoy, al cerrar el día)', () => {
   const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
   const cuerpo = html.slice(html.indexOf('async function pintarTransitos'), html.indexOf('casillaCerrarDia.addEventListener'));
-  assert.match(cuerpo, /zonaBloqueB\.appendChild\(construirFichaDeDato\("transitos"/);
+  assert.match(cuerpo, /zonaBloqueB\.appendChild\(construirFichaDeTransitos\(/);
   assert.doesNotMatch(cuerpo, /zonaBloqueA/);
 });
 
@@ -252,4 +252,65 @@ test('16 — con el día lunar pasado de fecha, el día de la semana se dice una
     'Entre las 15:04 y las 17:09 del viernes, Mercurio forma un trígono con tu Sol.');
   assert.equal(T.fraseDeLinea({ transita: 'Mercury', natal: 'Sun', aspecto: 'trígono', instante: a }, hora, true),
     'Hoy, a las 15:04 del viernes, Mercurio forma un trígono con tu Sol.');
+});
+
+/* --- decisión 0043, 1 de diciembre: creciente o menguante, y qué significa -- */
+const S = await import('../app/js/significados.js');
+
+test('17 — creciente si el cuerpo va por delante del punto natal (hasta 180°), menguante si va por detrás', () => {
+  const lineas = C.transitosExactos(NATAL, Date.UTC(2026, 0, 1), Date.UTC(2026, 2, 1));
+  assert.ok(lineas.length > 100);
+  for (const e of lineas) {
+    const sep = (((C.longitudTropical(e.transita, e.instante) - NATAL[e.natal]) % 360) + 360) % 360;
+    if (e.angulo === 0 || e.angulo === 180) { assert.equal(e.fase, null, clave(e)); continue; }
+    assert.equal(e.fase, Math.abs(sep - e.angulo) < 1e-5 ? 'creciente' : 'menguante', `${clave(e)} a ${sep}°`);
+    if (e.fase === 'menguante') assert.ok(Math.abs(sep - (360 - e.angulo)) < 1e-5, clave(e));
+  }
+  assert.deepEqual([...new Set(lineas.map((e) => e.fase))].sort(), ['creciente', 'menguante', null].sort());
+});
+
+test('18 — los textos: solo las parejas con texto propio; aspecto, fase y pareja, en ese orden', () => {
+  const t = 0;
+  /* La Luna con tu Sol, cuadratura creciente: el cuarto creciente. */
+  const a = S.significadosDeTransitos([{ transita: 'Moon', natal: 'Sun', aspecto: 'cuadratura', angulo: 90, fase: 'creciente', instante: t }]);
+  assert.deepEqual(a.bloques[0].parrafos.map((p) => p.titulo), ['Cuadratura', 'Creciente', 'La Luna y tu Sol']);
+  assert.equal(a.bloques[0].titulo, 'La Luna en cuadratura creciente con tu Sol');
+  assert.match(a.bloques[0].parrafos[1].texto, /va 90° por delante de tu Sol/);
+  assert.match(a.bloques[0].parrafos[2].texto, /cuarto creciente.*húmeda del mes lunar a la cálida/);
+  assert.doesNotMatch(JSON.stringify(a.bloques), /menguante/, 'si es creciente, solo lo creciente');
+  /* Menguante: lo de menguante, y nada de lo creciente. */
+  const b = S.significadosDeTransitos([{ transita: 'Moon', natal: 'Sun', aspecto: 'trígono', angulo: 120, fase: 'menguante', instante: t }]);
+  assert.match(b.bloques[0].parrafos[1].texto, /le quedan 120° para volver a juntarse/);
+  assert.match(b.bloques[0].parrafos[2].texto, /parte seca del mes lunar/);
+  assert.doesNotMatch(JSON.stringify(b.bloques), /creciente/);
+  /* Sepharial: solo el paso (conjunción), sin fase. */
+  const c = S.significadosDeTransitos([{ transita: 'Saturn', natal: 'Mercury', aspecto: 'conjunción', angulo: 0, fase: null, instante: t }]);
+  assert.deepEqual(c.bloques[0].parrafos.map((p) => p.titulo), ['Conjunción', 'Este tránsito']);
+  assert.match(c.bloques[0].parrafos[1].texto, /la tradición lo lee como melancolía/);
+  /* Sin texto propio, nada: ni el aspecto suelto. */
+  assert.equal(S.significadosDeTransitos([{ transita: 'Moon', natal: 'ASC', aspecto: 'sextil', angulo: 60, fase: 'menguante', instante: t }]), null);
+  assert.equal(S.significadosDeTransitos([{ transita: 'Saturn', natal: 'Mercury', aspecto: 'cuadratura', angulo: 90, fase: 'creciente', instante: t }]), null);
+  /* Dos líneas, una con texto: un bloque, con su índice; fuentes sin repetir. */
+  const d = S.significadosDeTransitos([
+    { transita: 'Moon', natal: 'ASC', aspecto: 'sextil', angulo: 60, fase: 'creciente', instante: t },
+    { transita: 'Moon', natal: 'Sun', aspecto: 'oposición', angulo: 180, fase: null, instante: t }
+  ]);
+  assert.equal(d.bloques.length, 1);
+  assert.equal(d.bloques[0].indice, 1);
+  assert.match(d.bloques[0].parrafos.at(-1).texto, /luna llena/);
+  assert.equal(new Set(d.fuentes).size, d.fuentes.length);
+});
+
+test('19 — en lo visible, ni autores, ni salud, ni sucesos: solo carácter y ánimo', () => {
+  const todas = [];
+  for (const transita of C.CUERPOS) for (const natal of [...C.CUERPOS, 'ASC', 'MC'])
+    for (const [aspecto, angulo, fase] of [['conjunción', 0, null], ['sextil', 60, 'creciente'], ['sextil', 60, 'menguante'], ['cuadratura', 90, 'creciente'], ['cuadratura', 90, 'menguante'], ['trígono', 120, 'creciente'], ['trígono', 120, 'menguante'], ['oposición', 180, null]]) {
+      const r = S.significadosDeTransitos([{ transita, natal, aspecto, angulo, fase, instante: 0 }]);
+      if (r) todas.push(r);
+    }
+  /* 8 combinaciones Luna-Sol + 8 pasos de Sepharial. */
+  assert.equal(todas.length, 16);
+  const visible = JSON.stringify(todas.map((r) => r.bloques));
+  assert.doesNotMatch(visible, /Ptolomeo|Sepharial|Rudhyar|Heindel|Biruni|Lilly|Hand\b/);
+  assert.doesNotMatch(visible, /salud|enferm|muert|duelo|pérdida|accidente|traici/i);
 });

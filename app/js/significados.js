@@ -215,7 +215,191 @@ export function significadosDelDia(clave, valores) {
   return { parrafos, fuente: { estado: s.estado, nota: s.nota, ficha } };
 }
 
+/* =====================================================================
+   LOS TRÁNSITOS DEL DÍA — decisión 0043 (Ana, 1 de diciembre de 2026)
+   · «Quiero que la información que dé sea concreta sobre los tránsitos
+     que toquen en ese momento»: si es creciente, solo lo creciente.
+   · «Quiero saber lo que significan»: se dice lo que la tradición cuenta,
+     como lectura de la tradición («la tradición lo lee como…»).
+   · Solo carácter y ánimo: nada de salud, sucesos ni muertes.
+   · Lo que las fuentes leen en la carta NATAL va a «Tu cielo», no aquí.
+   · Pareja sin texto propio en una fuente leída: no se enseña nada de
+     ella, tampoco el aspecto suelto. Se completará con Hand.
+   Las parejas con texto propio son, hoy, dos familias:
+     1. la Luna con tu Sol (Ptolomeo, Tetrabiblos I.8: las cuatro partes
+        del mes lunar), en los cinco aspectos;
+     2. los tránsitos que Sepharial (1920) describe uno por uno: los
+        planetas lentos al pasar por tu Venus o tu Mercurio (conjunción).
+   Cuando una línea tiene texto propio, se le añade el del aspecto y, si
+   lo tiene, el de creciente o menguante.
+   ===================================================================== */
+const FICHA_PTOLOMEO = {
+  autor: 'Ptolomeo, Claudio (s. II)',
+  titulo: 'Tetrabiblos, or Quadripartite',
+  publicacion:
+    'Trad. J. M. Ashmand desde la paráfrasis griega de Proclo; Londres, Davis y ' +
+    'Dickson, 1822; nueva ed. W. Foulsham, 1900. Dominio público',
+  capitulo: 'Libro I, cap. VIII («The Influence of Position with Regard to the Sun») y cap. XVI («Mutual Configurations of the Signs»)',
+  verificado_en:
+    '1 de diciembre de 2026 · Project Gutenberg, libro electrónico n.º 70850 (la ed. ' +
+    'de 1900), leído con la herramienta web, no en imagen de página'
+};
+const FICHA_RUDHYAR_AOT = {
+  autor: 'Rudhyar, Dane (1895-1985)',
+  titulo: 'The Astrology of Transformation: A Multilevel Approach',
+  publicacion:
+    'Theosophical Publishing House, Wheaton, 1980. Texto en línea en el Rudhyar ' +
+    'Archival Project (khaldea.com), con permiso de los herederos',
+  capitulo: 'Cap. 7, «Planetary Interactions: Aspects and Gestalt»',
+  verificado_en:
+    '1 de diciembre de 2026 · khaldea.com, leído a través de un resumen automático de ' +
+    'la página, no palabra por palabra'
+};
+const FICHA_SEPHARIAL = {
+  autor: 'Sepharial (Walter Gorn Old, 1864-1929)',
+  titulo: 'Astrology: How to Make and Read Your Own Horoscope',
+  publicacion: 'Edición revisada y ampliada. Chicago: Advanced Thought Pub. Co., 1920. Dominio público',
+  capitulo: 'Sección IV, cap. II («The Effects of Transits»)',
+  verificado_en:
+    '1 de diciembre de 2026 · Project Gutenberg, libro electrónico n.º 46963, leído con ' +
+    'la herramienta web, no en imagen de página'
+};
+
+const FUENTE_ASPECTOS = {
+  estado: 'debil',
+  ficha: FICHA_PTOLOMEO,
+  nota:
+    'El aspecto: lo armónico y lo discordante, en Ptolomeo (I.16), y lo mismo en al-Biruni ' +
+    '(§374-375), Lilly (1647) y Sepharial (1914, 1920). La lectura moderna, en Rudhyar ' +
+    '(The Astrology of Transformation, cap. 7, y Astrological Timing, cap. 3). Débil: ' +
+    'leído a través de la herramienta web, no en imagen de página.'
+};
+const FUENTE_FASE = {
+  estado: 'debil',
+  ficha: FICHA_RUDHYAR_AOT,
+  nota: 'Creciente y menguante: Rudhyar ve cada aspecto como una fase del ciclo entre dos conjunciones, con polaridad distinta antes y después de la oposición. Obra con derechos: solo la idea, con palabras propias.'
+};
+const FUENTE_LUNA_SOL = {
+  estado: 'debil',
+  ficha: FICHA_PTOLOMEO,
+  nota: 'La Luna y tu Sol: Ptolomeo (I.8) habla de la fase de la Luna respecto al Sol del cielo. Medirla desde tu Sol natal es una comparación de esta app, y se dice en el texto.'
+};
+const FUENTE_SEPHARIAL = {
+  estado: 'debil',
+  ficha: FICHA_SEPHARIAL,
+  nota: 'Sepharial describe el paso de un planeta por el lugar natal (conjunción). De cada uno se cuenta solo lo que toca al carácter y al ánimo.'
+};
+
+const TEXTO_ASPECTO = {
+  conjunción:
+    'Los dos están en el mismo lugar del zodiaco. La tradición antigua la tiene por el ' +
+    'aspecto más fuerte, y buena o mala según quién se junte. La lectura moderna la toma ' +
+    'como el comienzo de un ciclo entre los dos.',
+  sextil:
+    'Están a 60°, la sexta parte del círculo. La tradición lo lee como un vínculo amable, ' +
+    'como el trígono pero más suave.',
+  cuadratura:
+    'Están a 90°, un cuarto del círculo. La tradición antigua la lee como desacuerdo entre ' +
+    'los dos. La lectura moderna no la considera mala: la ve como una tensión que empuja a ' +
+    'moverse.',
+  trígono:
+    'Están a 120°, un tercio del círculo. La tradición antigua lo tiene por el aspecto más ' +
+    'favorable. La lectura moderna avisa de que lo fácil también puede ser quietud.',
+  oposición:
+    'Están uno enfrente del otro, a 180°. La tradición antigua la lee como enemistad o ' +
+    'desunión. La lectura moderna, como el punto culminante del ciclo: lo que empezó en la ' +
+    'conjunción se ve entero, y pide mirar con distancia cómo se relacionan los dos.'
+};
+
+const QUIEN = { Sun: 'el Sol', Moon: 'la Luna', Mercury: 'Mercurio', Venus: 'Venus', Mars: 'Marte', Jupiter: 'Júpiter', Saturn: 'Saturno', Uranus: 'Urano', Neptune: 'Neptuno', Pluto: 'Plutón', Chiron: 'Quirón' };
+const PUNTO = { Sun: 'Sol', Moon: 'Luna', Mercury: 'Mercurio', Venus: 'Venus', Mars: 'Marte', Jupiter: 'Júpiter', Saturn: 'Saturno', Uranus: 'Urano', Neptune: 'Neptuno', Pluto: 'Plutón', Chiron: 'Quirón', ASC: 'Ascendente', MC: 'Medio Cielo' };
+const mayus = (t) => t[0].toUpperCase() + t.slice(1);
+
+function textoDeFase(l) {
+  const quien = mayus(QUIEN[l.transita]), punto = PUNTO[l.natal];
+  if (l.fase === 'creciente') {
+    return `${quien} va ${l.angulo}° por delante de tu ${punto}, camino de ponerse enfrente. ` +
+      'La lectura moderna asocia lo creciente a la acción y a lo personal.';
+  }
+  return `${quien} ya ha pasado por enfrente de tu ${punto} y le quedan ${l.angulo}° para ` +
+    'volver a juntarse con él. La lectura moderna asocia lo menguante a lo que se piensa y se ' +
+    'comparte con los demás.';
+}
+
+/* La Luna con tu Sol: dónde cae en el mes lunar de Ptolomeo (I.8). En el
+   cielo: de la nueva al cuarto creciente, humedad; del cuarto a la llena,
+   calor; de la llena al cuarto menguante, sequedad; del cuarto menguante a
+   la nueva, frío. La clave es el aspecto y la fase. */
+const LUNA_SOL = {
+  'conjunción': ['la luna nueva', 'el paso de la parte fría del mes lunar a la húmeda'],
+  'sextil creciente': ['la luna creciente, entre la nueva y el cuarto creciente', 'la parte húmeda del mes lunar'],
+  'cuadratura creciente': ['el cuarto creciente', 'el paso de la parte húmeda del mes lunar a la cálida'],
+  'trígono creciente': ['la luna gibosa, entre el cuarto creciente y la llena', 'la parte cálida del mes lunar'],
+  'oposición': ['la luna llena', 'el paso de la parte cálida del mes lunar a la seca'],
+  'trígono menguante': ['la luna menguante, entre la llena y el cuarto menguante', 'la parte seca del mes lunar'],
+  'cuadratura menguante': ['el cuarto menguante', 'el paso de la parte seca del mes lunar a la fría'],
+  'sextil menguante': ['la luna menguante, entre el cuarto menguante y la nueva', 'la parte fría del mes lunar']
+};
+
+/* Sepharial, IV.II: solo el paso por el lugar natal, y solo carácter y
+   ánimo. Lo que cuenta de sucesos (la pérdida, la traición de otros) no
+   se pone. */
+const SEPHARIAL_PASOS = {
+  'Uranus Venus': 'un enamoramiento, una atracción romántica',
+  'Mars Venus': 'un amor apasionado',
+  'Saturn Venus': 'una decepción en lo afectivo',
+  'Neptune Venus': 'enredos y complicaciones, y el riesgo de dejarse llevar',
+  'Saturn Mercury': 'melancolía y errores de juicio',
+  'Mars Mercury': 'excitación mental, impulsividad, enfado sin motivo y riñas',
+  'Uranus Mercury': 'una mente terca, errática y centrada en sí misma',
+  'Neptune Mercury': 'la sensación de estar vigilado y la tendencia al secreto'
+};
+
+function parrafosPropios(l) {
+  const propios = [];
+  const fuentes = [];
+  if (l.transita === 'Moon' && l.natal === 'Sun') {
+    const [figura, parte] = LUNA_SOL[l.fase ? `${l.aspecto} ${l.fase}` : l.aspecto];
+    propios.push({
+      titulo: 'La Luna y tu Sol',
+      texto: `Es la misma figura que ${figura}, pero medida desde tu Sol, no desde el Sol de hoy. ` +
+        `En el cielo, la tradición antigua ve en esa figura ${parte}.`
+    });
+    fuentes.push(FUENTE_LUNA_SOL);
+  }
+  const sep = l.aspecto === 'conjunción' && SEPHARIAL_PASOS[`${l.transita} ${l.natal}`];
+  if (sep) {
+    propios.push({ titulo: 'Este tránsito', texto: `Cuando ${QUIEN[l.transita]} pasa por tu ${PUNTO[l.natal]}, la tradición lo lee como ${sep}.` });
+    fuentes.push(FUENTE_SEPHARIAL);
+  }
+  return { propios, fuentes };
+}
+
+/* Para las líneas que se enseñan ese día: un bloque por línea con texto
+   propio, con el aspecto y la fase delante. Las fuentes, sin repetir. */
+export function significadosDeTransitos(lineas) {
+  const bloques = [];
+  const usadas = new Set();
+  lineas.forEach((l, indice) => {
+    const { propios, fuentes } = parrafosPropios(l);
+    if (!propios.length) return;
+    const parrafos = [{ titulo: mayus(l.aspecto), texto: TEXTO_ASPECTO[l.aspecto] }];
+    usadas.add(FUENTE_ASPECTOS);
+    if (l.fase) {
+      parrafos.push({ titulo: mayus(l.fase), texto: textoDeFase(l) });
+      usadas.add(FUENTE_FASE);
+    }
+    parrafos.push(...propios);
+    fuentes.forEach((f) => usadas.add(f));
+    const titulo = `${mayus(QUIEN[l.transita])} en ${l.aspecto}${l.fase ? ` ${l.fase}` : ''} con tu ${PUNTO[l.natal]}`;
+    bloques.push({ indice, titulo, parrafos });
+  });
+  if (!bloques.length) return null;
+  return { bloques, fuentes: [...usadas] };
+}
+
 if (typeof window !== 'undefined') {
+  window.significadosDeTransitos = significadosDeTransitos;
   window.significadosDelDia = significadosDelDia;
   window.SIGNIFICADOS = SIGNIFICADOS;
 }

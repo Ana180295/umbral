@@ -757,6 +757,11 @@ function pasosExactos(cuerpo, rejilla, L, ln, theta, inicioMs, finMs) {
 }
 
 const doblar = (theta) => (theta > 180 ? 360 - theta : theta);
+/* Decisión 0043: creciente si el cuerpo que transita va por delante del
+   punto natal (de 0° a 180° en el orden de los signos, camino de ponerse
+   enfrente), menguante si va por detrás (de vuelta a juntarse con él). La
+   conjunción y la oposición no son ni lo uno ni lo otro. */
+const faseDe = (theta) => (theta === 0 || theta === 180 ? null : theta < 180 ? 'creciente' : 'menguante');
 const esNumero = (x) => typeof x === 'number' && Number.isFinite(x);
 
 export function transitosExactos(natal, inicioMs, finMs) {
@@ -768,7 +773,7 @@ export function transitosExactos(natal, inicioMs, finMs) {
     const L = rejilla.map((t) => longitudTropical(cuerpo, t));
     for (const [punto, ln] of puntos) for (const [theta, aspecto] of ANGULOS_CON_SIGNO) {
       for (const instante of pasosExactos(cuerpo, rejilla, L, ln, theta, inicioMs, finMs)) {
-        salida.push({ transita: cuerpo, natal: punto, aspecto, angulo: doblar(theta), instante });
+        salida.push({ transita: cuerpo, natal: punto, aspecto, angulo: doblar(theta), fase: faseDe(theta), instante });
       }
     }
   }
@@ -821,7 +826,7 @@ export function transitosEnVentana(natal, inicioMs, finMs) {
              ahí), no hay instante que dar para él. */
           if (a !== undefined && b !== undefined) instante = { entre: [Math.min(a, b), Math.max(a, b)] };
         }
-        salida.push({ transita: cuerpo, natal: punto, aspecto, angulo: doblar(theta), seguro, instante });
+        salida.push({ transita: cuerpo, natal: punto, aspecto, angulo: doblar(theta), fase: faseDe(theta), seguro, instante });
       }
     }
   }

@@ -207,7 +207,7 @@ export function elegirLineas(lineas, cuantas = 2) {
     .sort((p, q) => desdeCuando(p) - desdeCuando(q));
 }
 
-const SUJETO = { Sun: 'el Sol', Moon: 'la Luna', Mercury: 'Mercurio', Venus: 'Venus', Mars: 'Marte', Jupiter: 'Júpiter', Saturn: 'Saturno', Uranus: 'Urano', Neptune: 'Neptuno', Pluto: 'Plutón', Chiron: 'Quirón' };
+export const SUJETO = { Sun: 'el Sol', Moon: 'la Luna', Mercury: 'Mercurio', Venus: 'Venus', Mars: 'Marte', Jupiter: 'Júpiter', Saturn: 'Saturno', Uranus: 'Urano', Neptune: 'Neptuno', Pluto: 'Plutón', Chiron: 'Quirón' };
 const CON_ARTICULO = { conjunción: 'una conjunción', sextil: 'un sextil', cuadratura: 'una cuadratura', trígono: 'un trígono', oposición: 'una oposición' };
 const mayuscula = (t) => t[0].toUpperCase() + t.slice(1);
 /* «entre las 15:04 y las 17:09 del viernes», no «entre las 15:04 del viernes
@@ -223,7 +223,7 @@ function entreHoras(a, b) {
    pantalla. `esHoy` decide «Hoy» o nada: un día pasado no es hoy. Si las dos
    horas de una franja segura dan el mismo minuto, se dice una sola. */
 export function fraseDeLinea(l, hora, esHoy = true) {
-  const quien = SUJETO[l.transita], que = CON_ARTICULO[l.aspecto], aQuien = `tu ${NOMBRES_NATALES[l.natal]}`;
+  const quien = SUJETO[l.transita], que = CON_ARTICULO[l.aspecto] + (l.fase ? ` ${l.fase}` : ''), aQuien = `tu ${NOMBRES_NATALES[l.natal]}`;
   if (l.seguro === false) {
     return `${esHoy ? 'Puede que hoy' : 'Puede que ese día'} ${quien} forme ${que} con ${aQuien}: depende de tu hora de nacimiento, que no es exacta.`;
   }

@@ -744,6 +744,9 @@ body.con-portada { overflow: hidden; }
 /* La fuente, al final y plegada (decisión 0037): solo la ve quien la busca. */
 .dato-fuente { margin-top: calc(var(--paso) * 2); }
 .dato-significado { color: var(--tinta); }
+.dato-transito { border-left: 2px solid var(--linea); padding-left: calc(var(--paso) * 3); margin-bottom: calc(var(--paso) * 4); }
+.dato-transito-titulo { color: var(--tinta-2); font-size: .9em; margin-bottom: calc(var(--paso) * 1) !important; }
+.dato-mas { margin-top: calc(var(--paso) * 2); }
 .dato-significado b { font-weight: 600; }
 .dato-fuente-subtitulo { color: var(--tinta-2); font-weight: 600; margin-top: calc(var(--paso) * 4) !important; }
 .dato-fuente summary { text-decoration: underline; text-underline-offset: 3px; }
@@ -2144,13 +2147,17 @@ function fuenteDelDato(dato, significado) {
   const ficha = lineasDeFicha(dato.ficha);
   let deHoy = "";
   if (significado) {
-    const f = significado.fuente;
-    const lineas = lineasDeFicha(f.ficha);
+    /* Una fuente (los signos, las mansiones) o varias (los tránsitos,
+       decisión 0043: el aspecto, la fase, la Luna y tu Sol, Sepharial). */
+    const todas = significado.fuentes || [significado.fuente];
     deHoy = `
-          <p class="dato-fuente-subtitulo">Lo que significa lo de hoy</p>
+          <p class="dato-fuente-subtitulo">Lo que significa lo de hoy</p>` + todas.map((f) => {
+      const lineas = lineasDeFicha(f.ficha);
+      return `
           ${textoDeEstado(f.estado)}
           ${f.nota ? `<p>${f.nota}</p>` : ""}
           ${lineas ? `<ul class="dato-fuente-ficha">${lineas}</ul>` : ""}`;
+    }).join("");
   }
   return `
       <details class="dato-fuente">
@@ -2297,7 +2304,40 @@ async function pintarTransitos(diaVisto, enElDiaDeHoy) {
   const cifra = lineas.length
     ? lineas.map((l) => window.fraseDeLinea(l, hora, enElDiaDeHoy)).join("<br>")
     : (enElDiaDeHoy ? "Hoy no hay ningún tránsito exacto." : "Ese día no hay ningún tránsito exacto.");
-  zonaBloqueB.appendChild(construirFichaDeDato("transitos", dato, cifra, false, null));
+  const significado = window.significadosDeTransitos ? window.significadosDeTransitos(lineas) : null;
+  zonaBloqueB.appendChild(construirFichaDeTransitos(dato, cifra, significado));
+}
+
+/* La ficha de los tránsitos — decisión 0043. «Sobre estos tránsitos» habla
+   solo de las líneas de ese día que tienen texto propio en una fuente
+   leída; lo de siempre (qué es, cómo se cuenta) y la fuente van dentro, en
+   otro desplegable, «Más información», como pidió Ana. */
+function construirFichaDeTransitos(dato, cifra, significado) {
+  const el = document.createElement("div");
+  el.className = "dato-tradicion";
+  const bloques = significado
+    ? significado.bloques.map((b) => `
+        <div class="dato-transito">
+          <p class="dato-transito-titulo">${b.titulo}</p>
+          ${b.parrafos.map((p) => `<p class="dato-significado"><b>${p.titulo}.</b> ${p.texto}</p>`).join("")}
+        </div>`).join("")
+    : "";
+  el.innerHTML = `
+    <p class="dato-tradicion-nombre-fila"><span class="dato-tradicion-nombre">${dato.nombre}</span></p>
+    <p class="dato-tradicion-cifra">${cifra}</p>
+    <details>
+      <summary>Sobre estos tránsitos</summary>
+      <div class="dato-tradicion-cuerpo">${bloques}</div>
+      <details class="dato-mas">
+        <summary>Más información</summary>
+        <div class="dato-tradicion-cuerpo">
+          <p>${dato.nivel1}</p>
+          <p>${dato.nivel3}</p>
+        </div>
+        ${fuenteDelDato(dato, significado)}
+      </details>
+    </details>`;
+  return el;
 }
 
 casillaCerrarDia.addEventListener("change", () => {
