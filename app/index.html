@@ -2210,6 +2210,19 @@ function construirFichaDeNivel4(clave, dato) {
   return el;
 }
 
+/* LA PUERTA DEL DÍA — decisión 0044 (Ana, 2 de diciembre de 2026):
+   «Planteo llevarlos [los tránsitos] al bloque A, y caparlo todo para que
+   no se pueda ver sin anotar, para que nada influya, aunque ahora mismo,
+   para las pruebas, mejor dejarlo todo abierto».
+   · "abierta" (ahora, mientras se prueba): los bloques A y B se ven siempre
+     y la casilla de cierre no sale.
+   · "cerrada" (cuando Ana lo diga): en el día de hoy no se ve NADA de la
+     pantalla del día —ni el bloque A ni el B— hasta marcar la casilla de
+     cierre; los días pasados se ven, como antes el bloque B.
+   Una prueba puede fijarla con window.PUERTA_DEL_DIA. */
+const PUERTA_DEL_DIA = (window.PUERTA_DEL_DIA === "cerrada" || window.PUERTA_DEL_DIA === "abierta")
+  ? window.PUERTA_DEL_DIA : "abierta";
+
 function pintarTradiciones(ms, diaVisto, enElDiaDeHoy) {
   zonaBloqueA.innerHTML = "";
   zonaBloqueB.innerHTML = "";
@@ -2222,6 +2235,7 @@ function pintarTradiciones(ms, diaVisto, enElDiaDeHoy) {
   const FUENTES = window.FUENTES || {};
   const ESTADOS_VISIBLES = window.ESTADOS_VISIBLES || ["fuerte", "debil"];
 
+  let huecoTransitos = null;
   for (const [clave, calcularNivel2] of datos) {
     const dato = FUENTES[clave];
     if (!dato || !ESTADOS_VISIBLES.includes(dato.estado)) continue; // sin_verificar: no se muestra
@@ -2247,6 +2261,13 @@ function pintarTradiciones(ms, diaVisto, enElDiaDeHoy) {
     }
     const ficha = construirFichaDeDato(clave, dato, cifra, !nivel4Aparte, significado);
     (dato.bloque === "A" ? zonaBloqueA : zonaBloqueB).appendChild(ficha);
+    /* Los tránsitos van justo debajo del zodiaco tropical, que es su
+       tradición (0044). Se deja el hueco ya, porque llegan después: leen
+       el perfil, que es asíncrono. */
+    if (clave === "zodiaco_tropical") {
+      huecoTransitos = document.createElement("div");
+      zonaBloqueA.appendChild(huecoTransitos);
+    }
 
     if (nivel4Aparte) {
       const suelta = construirFichaDeNivel4(clave, dato);
@@ -2254,7 +2275,14 @@ function pintarTradiciones(ms, diaVisto, enElDiaDeHoy) {
     }
   }
 
-  if (diaVisto) pintarTransitos(diaVisto, enElDiaDeHoy);
+  if (diaVisto) {
+    /* Sin zodiaco tropical a la vista, los tránsitos van al principio. */
+    if (!huecoTransitos) {
+      huecoTransitos = document.createElement("div");
+      if (zonaBloqueA.prepend) zonaBloqueA.prepend(huecoTransitos); else zonaBloqueA.appendChild(huecoTransitos);
+    }
+    pintarTransitos(diaVisto, enElDiaDeHoy, huecoTransitos);
+  }
 
   /* La casilla de cierre (0023): solo existe cuando la fecha mostrada es
      hoy. Sin ella, un día pasado enseña el bloque B directamente — no hay
@@ -2264,23 +2292,27 @@ function pintarTradiciones(ms, diaVisto, enElDiaDeHoy) {
      o sea, todo el día lunar: enElDiaDeHoy ya es exactamente eso. Antes
      era `getHours() >= 21`, que además la cortaba a medianoche contra lo
      que decía la 0015. */
-  const casillaDisponible = enElDiaDeHoy;
+  const cerrada = PUERTA_DEL_DIA === "cerrada";
+  const casillaDisponible = cerrada && enElDiaDeHoy;
   casillaCierreEnvoltorio.hidden = !casillaDisponible;
   casillaCerrarDia.checked = diaAbiertoManualmente;
 
-  const bloqueBVisible = !enElDiaDeHoy || diaAbiertoManualmente;
-  zonaBloqueB.hidden = !bloqueBVisible;
+  /* Abierta: todo a la vista. Cerrada: hoy, nada hasta cerrar el día. */
+  const visible = !cerrada || !enElDiaDeHoy || diaAbiertoManualmente;
+  zonaBloqueA.hidden = !visible;
+  zonaBloqueB.hidden = !visible;
 }
 
-/* Las líneas de tránsito del día — decisiones 0041 y 0042. Van al bloque
-   B: cambian cada día, así que solo se ven al cerrar el día (0015). Dos
+/* Las líneas de tránsito del día — decisiones 0041, 0042 y 0044. Desde la
+   0044 van al bloque A, debajo del zodiaco tropical; lo que antes protegía
+   el bloque B lo protege ahora la puerta del día, cuando se cierre. Dos
    líneas, elegidas por la regla de Ana (primero lo que toca tu Sol, tu Luna
    o tu Ascendente), en la frase que eligió («Hoy, a las 14:48, la Luna
    forma una cuadratura con tu Sol»). Sin perfil de nacimiento, nada.
    El perfil se lee de IndexedDB, que es asíncrono: si mientras tanto se ha
    pintado otro día, esta llamada ya no pinta. */
 let turnoTransitos = 0;
-async function pintarTransitos(diaVisto, enElDiaDeHoy) {
+async function pintarTransitos(diaVisto, enElDiaDeHoy, hueco) {
   const turno = ++turnoTransitos;
   const dato = (window.FUENTES || {}).transitos;
   const visibles = window.ESTADOS_VISIBLES || ["fuerte", "debil"];
@@ -2305,7 +2337,7 @@ async function pintarTransitos(diaVisto, enElDiaDeHoy) {
     ? lineas.map((l) => window.fraseDeLinea(l, hora, enElDiaDeHoy)).join("<br>")
     : (enElDiaDeHoy ? "Hoy no hay ningún tránsito exacto." : "Ese día no hay ningún tránsito exacto.");
   const significado = window.significadosDeTransitos ? window.significadosDeTransitos(lineas) : null;
-  zonaBloqueB.appendChild(construirFichaDeTransitos(dato, cifra, significado));
+  (hueco || zonaBloqueA).appendChild(construirFichaDeTransitos(dato, cifra, significado));
 }
 
 /* La ficha de los tránsitos — decisión 0043. «Sobre estos tránsitos» habla
@@ -2342,6 +2374,8 @@ function construirFichaDeTransitos(dato, cifra, significado) {
 
 casillaCerrarDia.addEventListener("change", () => {
   diaAbiertoManualmente = casillaCerrarDia.checked;
+  /* Solo existe con la puerta cerrada (0044): abre los dos bloques. */
+  zonaBloqueA.hidden = !diaAbiertoManualmente;
   zonaBloqueB.hidden = !diaAbiertoManualmente;
 });
 

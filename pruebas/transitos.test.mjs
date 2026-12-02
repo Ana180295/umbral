@@ -238,11 +238,14 @@ test('14 — a igualdad, la segura antes que la dudosa', () => {
   assert.deepEqual(r.map((x) => x.natal), ['Moon', 'Sun']);
 });
 
-test('15 — en la app, las líneas van al bloque B y nunca al A (0015: lo que cambia hoy, al cerrar el día)', () => {
+/* Desde la 0044 (2 de diciembre) van al bloque A, en el hueco que deja el
+   zodiaco tropical; lo que las protegía en el B lo protege ahora la puerta
+   del día (pruebas/puerta.test.mjs). */
+test('15 — en la app, las líneas van al hueco del bloque A, nunca al B', () => {
   const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
   const cuerpo = html.slice(html.indexOf('async function pintarTransitos'), html.indexOf('casillaCerrarDia.addEventListener'));
-  assert.match(cuerpo, /zonaBloqueB\.appendChild\(construirFichaDeTransitos\(/);
-  assert.doesNotMatch(cuerpo, /zonaBloqueA/);
+  assert.match(cuerpo, /\(hueco \|\| zonaBloqueA\)\.appendChild\(construirFichaDeTransitos\(/);
+  assert.doesNotMatch(cuerpo, /zonaBloqueB/);
 });
 
 test('16 — con el día lunar pasado de fecha, el día de la semana se dice una vez', () => {

@@ -367,7 +367,7 @@ horas desiguales: William Lilly, *Christian Astrology* (1647), sin cotejar.
 
 ### Tránsitos — **abierto el 30 de noviembre de 2026 (decisiones 0041 y 0042)**
 
-Las líneas de tránsito del bloque B (`transitos`, en «Las fichas»). La fuente
+Las líneas de tránsito (`transitos`, en «Las fichas»; en el bloque A, debajo del zodiaco tropical, desde la 0044). La fuente
 da solo **la definición**: un tránsito es el paso de un planeta por los lugares
 de la carta natal. Todo lo demás es decisión de Ana y se dice como tal: que
 cuente la Luna, que cada tránsito salga solo el día exacto, que se enseñen dos
@@ -818,7 +818,7 @@ encima de esta sección es el razonamiento, y ese sí se escribe aquí.*
 
 ### Tránsitos · `transitos`
 
-**VERIFICADO DÉBIL** · clase ① Medición física · bloque B, solo al cerrar el día
+**VERIFICADO DÉBIL** · clase ① Medición física · bloque A, disponible siempre
 
 - **Nivel 1 · qué es.** Un tránsito es el paso de un cuerpo del cielo de hoy por el lugar que ocupaba un cuerpo o un punto de tu carta natal, o por uno de los cinco aspectos a ese lugar: conjunción, sextil, cuadratura, trígono u oposición.
 - **Nivel 3 · cómo se cuenta y de dónde sale.** Aquí cada tránsito sale solo el día en que es exacto, y cuentan los once cuerpos, la Luna incluida; con la hora exacta de nacimiento, también tu Ascendente y tu Medio Cielo. Se enseñan dos: primero los que tocan tu Sol, tu Luna o tu Ascendente, después tu Medio Cielo y luego el resto; a igualdad, el cuerpo más lento. Si tu hora de nacimiento es una franja, hay tránsitos que pueden ser exactos hoy o no según la hora, y se dice. Un aspecto es creciente si el cuerpo de hoy va por delante de tu punto, camino de ponerse enfrente, y menguante si ya ha pasado por enfrente y vuelve a juntarse con él; la conjunción y la oposición no son ni lo uno ni lo otro.

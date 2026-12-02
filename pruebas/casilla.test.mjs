@@ -11,8 +11,11 @@ import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
 
-test('1 — la casilla depende solo de estar en el día lunar de hoy', () => {
-  assert.match(html, /const casillaDisponible = enElDiaDeHoy;/);
+/* Desde la 0044 (2 de diciembre de 2026) la casilla solo existe con la
+   puerta del día cerrada; la condición de tiempo sigue siendo solo el día
+   lunar de hoy. */
+test('1 — la casilla depende solo de estar en el día lunar de hoy (y de que la puerta esté cerrada)', () => {
+  assert.match(html, /const casillaDisponible = cerrada && enElDiaDeHoy;/);
 });
 
 test('2 — ni getHours ni ninguna hora fija en la condición de la casilla', () => {

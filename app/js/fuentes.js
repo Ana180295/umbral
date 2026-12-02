@@ -581,7 +581,7 @@ export const FUENTES = {
   transitos: {
     nombre: "Tránsitos",
     clase: 1,
-    bloque: "B",
+    bloque: "A",
     estado: "debil",
     nivel1:
       "Un tránsito es el paso de un cuerpo del cielo de hoy por el lugar que " +
