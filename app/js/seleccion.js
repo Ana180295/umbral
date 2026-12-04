@@ -63,6 +63,10 @@ export function candidatas(catalogo, contexto) {
     if (!franjas.includes(p.franja)) return false;
     /* Con la activación alta no se ofrece nada que la suba más. */
     if (p.activadora && activacion !== null && activacion !== undefined && activacion >= 4) return false;
+    /* Decisión 0046: a quien se dobla más de la cuenta no se le lleva una
+       articulación al final de su recorrido. Solo con true: sin respuesta
+       (null o undefined) no se retira nada. */
+    if (p.final_de_rango === true && contexto.hipermovilidad === true) return false;
     return true;
   });
 }

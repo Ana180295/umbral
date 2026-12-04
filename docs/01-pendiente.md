@@ -131,6 +131,7 @@ aparte sobre `ORBE` anotado en `03-registro-de-datos.md`.*
 | 59 | **Los días anotados con la puerta abierta.** Mientras `PUERTA_DEL_DIA` sea "abierta" (0044), lo que Ana anota ha podido verse influido por la pantalla del día. Decidir, antes de cerrarla, si esos días se marcan o se dejan fuera de los análisis. | |
 | 60 | **Notar el latido, con sensor.** Ana, 4 de diciembre (decisión 0045): aplazado. Fijarse en el latido sin más puede subir la ansiedad en quien teme sus sensaciones, y no mejora la percepción ni en meditadores expertos (Khalsa 2008 y 2020). Lo que sí funcionó (ADIE, Quadt 2021) daba información de acierto, es decir, medía el pulso. Investigación en `claude/investigacion-latido-interocepcion.md`. Haría falta medir el pulso, por ejemplo con la cámara del móvil, con su propia investigación | Una fase con sensor |
 | 61 | **El Yi Jin Jing.** Texto taoísta de 1624, no de Bodhidharma (`claude/investigacion-fascia.md`). Ana, 3 de diciembre: investigación pendiente. Para entrar como prácticas haría falta elegir movimientos y documentarlos uno a uno desde una fuente fiable (Shahar 2008), sin transcribir una secuencia protegida (0004) | No bloquea |
+| 62 | **Cambiar las respuestas de flexibilidad.** Decisión 0046: el enlace de «Una opción para ti» desaparece al guardar las cinco preguntas, y no hay otra forma de volver a ellas. Hace falta un camino para corregirlas | No bloquea |
 
 ## El 9, desarrollado
 

@@ -344,6 +344,7 @@
       "origen": "somatico",
       "evidencia": "mecanismo",
       "activadora": false,
+      "final_de_rango": true,
       "pauta": {
         "tipo": "duracion",
         "segundos": 300
@@ -376,6 +377,7 @@
       "origen": "basico",
       "evidencia": "ninguna",
       "activadora": false,
+      "final_de_rango": true,
       "pauta": {
         "tipo": "duracion",
         "segundos": 120
@@ -850,6 +852,7 @@
       "origen": "daoyin",
       "evidencia": "tradicion",
       "activadora": false,
+      "final_de_rango": true,
       "pauta": {
         "tipo": "duracion",
         "segundos": 20
@@ -866,6 +869,7 @@
       "origen": "daoyin",
       "evidencia": "tradicion",
       "activadora": false,
+      "final_de_rango": true,
       "pauta": {
         "tipo": "duracion",
         "segundos": 30,
@@ -933,6 +937,7 @@
       "origen": "basico",
       "evidencia": "ninguna",
       "activadora": false,
+      "final_de_rango": true,
       "pauta": null
     },
     {
@@ -1191,6 +1196,7 @@
       "origen": "basico",
       "evidencia": "ninguna",
       "activadora": false,
+      "final_de_rango": true,
       "pauta": {
         "tipo": "duracion",
         "segundos": 30

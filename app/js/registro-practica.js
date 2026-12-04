@@ -11,6 +11,7 @@
  */
 
 import { candidatas, elegir, textoDePauta, abreTemporizador } from './seleccion.js';
+import { PREGUNTAS_FLEXIBILIDAD, puntuarFlexibilidad, cuestionarioDelPerfil } from './flexibilidad.js';
 
 /* El estado del formulario vive en el <script> clásico de index.html.
    Ver la nota de instalación: allí se expone como window.estadoRegistro. */
@@ -54,6 +55,19 @@ seccion.innerHTML = `
     <button type="button" class="ficha" data-accion="otra">Otra idea</button>
     <button type="button" class="ficha" data-accion="no">Hoy no</button>
   </div>
+  <p class="bloque-nota" id="flex-aviso" hidden>
+    <button type="button" class="enlace-flex" data-flex="abrir" aria-expanded="false"
+            aria-controls="flex-cuestionario">Cinco preguntas de sí o no, para no proponerte estiramientos que no te convengan</button>
+  </p>
+  <div id="flex-cuestionario" hidden>
+    <p class="bloque-nota">Si no las contestas, no cambia nada.</p>
+    <div id="flex-preguntas"></div>
+    <div class="fichas">
+      <button type="button" class="ficha" data-flex="guardar" disabled>Guardar respuestas</button>
+      <button type="button" class="ficha" data-flex="cerrar">Ahora no</button>
+    </div>
+    <p class="bloque-nota" id="flex-estado" role="status" aria-live="polite"></p>
+  </div>
 `;
 /* Va justo detrás de "¿Qué necesito ahora?": el orden de la sección 2 es
    yo → necesidad → acción, y la sugerencia es parte de "acción". */
@@ -69,6 +83,7 @@ function pintar(p) {
      Regla 0.1: si no hay nada que ofrecer, no se ofrece nada. */
   if (!p) {
     seccion.hidden = true;
+    if (typeof pintarAvisoFlex === 'function') pintarAvisoFlex();
     return;
   }
 
@@ -84,6 +99,7 @@ function pintar(p) {
   seccion.dataset.origen = p.origen;
 
   seccion.hidden = false;
+  if (typeof pintarAvisoFlex === 'function') pintarAvisoFlex();
 }
 
 /* ---------- decisión de qué mostrar ---------- */
@@ -94,7 +110,9 @@ function contexto() {
     energia: estado?.energia ?? null,
     activacion: estado?.activacion ?? null,
     senal_corporal: estado?.senal_corporal ?? [],
-    hora: new Date().getHours()
+    hora: new Date().getHours(),
+    /* Decisión 0046: true, false o null. Solo true retira algo. */
+    hipermovilidad
   };
 }
 
@@ -191,6 +209,117 @@ window.reiniciarPractica = () => {
 for (const sitio of [NECESIDAD, ESCALAS, CUERPO]) {
   sitio?.addEventListener('click', revisar);
 }
+
+/* ---------- las cinco preguntas de flexibilidad (decisión 0046) ----------
+ *
+ * Ana, 4 de diciembre: la pregunta va dentro de «Una opción para ti», como un
+ * enlace discreto, y solo mientras no se haya contestado. Se guarda en
+ * perfil_local (campo cuestionario_flexibilidad), que index.html expone como
+ * window.leerPerfilLocal / window.guardarPerfilLocal cuando la base de datos
+ * está abierta. El resultado nunca se enseña: solo retira prácticas.
+ */
+
+let hipermovilidad = null;      // true · false · null (sin respuesta)
+let contestado = false;
+const respuestasFlex = PREGUNTAS_FLEXIBILIDAD.map(() => null);
+
+const AVISO_FLEX = seccion.querySelector('#flex-aviso');
+const BOTON_FLEX = seccion.querySelector('[data-flex="abrir"]');
+const FORM_FLEX = seccion.querySelector('#flex-cuestionario');
+const PREGUNTAS_FLEX = seccion.querySelector('#flex-preguntas');
+const GUARDAR_FLEX = seccion.querySelector('[data-flex="guardar"]');
+const ESTADO_FLEX = seccion.querySelector('#flex-estado');
+
+PREGUNTAS_FLEXIBILIDAD.forEach((texto, i) => {
+  const bloque = document.createElement('div');
+  bloque.className = 'flex-pregunta';
+  const id = `flex-p${i}`;
+  bloque.innerHTML = `
+    <p id="${id}">${texto}</p>
+    <div class="fichas" role="radiogroup" aria-labelledby="${id}">
+      <button type="button" class="ficha" role="radio" aria-checked="false" data-flex="si" data-i="${i}">Sí</button>
+      <button type="button" class="ficha" role="radio" aria-checked="false" data-flex="no" data-i="${i}">No</button>
+    </div>`;
+  PREGUNTAS_FLEX.appendChild(bloque);
+});
+
+function pintarAvisoFlex() {
+  /* El enlace solo existe mientras no se ha contestado, y solo cuando hay
+     una práctica en pantalla: no tiene sentido sin algo que afinar. */
+  AVISO_FLEX.hidden = contestado || !mostrada;
+  if (AVISO_FLEX.hidden) {
+    FORM_FLEX.hidden = true;
+    BOTON_FLEX.setAttribute('aria-expanded', 'false');
+  }
+}
+
+seccion.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-flex]');
+  if (!b) return;
+  const que = b.dataset.flex;
+
+  if (que === 'abrir') {
+    const abrir = FORM_FLEX.hidden;
+    FORM_FLEX.hidden = !abrir;
+    BOTON_FLEX.setAttribute('aria-expanded', String(abrir));
+    return;
+  }
+  if (que === 'cerrar') {
+    FORM_FLEX.hidden = true;
+    BOTON_FLEX.setAttribute('aria-expanded', 'false');
+    return;
+  }
+  if (que === 'si' || que === 'no') {
+    const i = Number(b.dataset.i);
+    respuestasFlex[i] = que === 'si';
+    for (const hermano of b.parentElement.querySelectorAll('[data-flex]')) {
+      hermano.setAttribute('aria-checked', String(hermano === b));
+    }
+    GUARDAR_FLEX.disabled = respuestasFlex.some((r) => r === null);
+    return;
+  }
+  if (que === 'guardar') {
+    if (typeof window.leerPerfilLocal !== 'function' || typeof window.guardarPerfilLocal !== 'function') {
+      ESTADO_FLEX.textContent = 'No se ha podido guardar: el almacenamiento no está disponible.';
+      return;
+    }
+    try {
+      const perfil = await window.leerPerfilLocal();
+      await window.guardarPerfilLocal({
+        ...(perfil ?? {}),
+        cuestionario_flexibilidad: {
+          respuestas: respuestasFlex.slice(),
+          contestado_en: new Date().toISOString()
+        }
+      });
+    } catch (err) {
+      ESTADO_FLEX.textContent = 'No se ha podido guardar. Vuelve a intentarlo.';
+      return;
+    }
+    hipermovilidad = puntuarFlexibilidad(respuestasFlex);
+    contestado = true;
+    pintarAvisoFlex();
+    revisar();
+  }
+});
+
+async function leerFlexibilidad() {
+  if (typeof window.leerPerfilLocal !== 'function') return;
+  try {
+    const cuestionario = cuestionarioDelPerfil(await window.leerPerfilLocal());
+    hipermovilidad = puntuarFlexibilidad(cuestionario?.respuestas);
+    contestado = hipermovilidad !== null;
+  } catch (err) {
+    console.error('[registro-practica] perfil', err);
+  }
+  pintarAvisoFlex();
+  revisar();
+}
+
+/* index.html avisa cuando la base de datos está abierta. Si ya lo estaba
+   cuando este módulo llegó, se lee directamente. */
+if (window.umbralDbLista) leerFlexibilidad();
+else window.addEventListener('umbral:db-lista', leerFlexibilidad, { once: true });
 
 /* ---------- arranque ---------- */
 

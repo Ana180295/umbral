@@ -11,7 +11,7 @@
 
 /* Se sube a mano en cada cambio. Sin compilación no hay hash de contenido,
    así que la fecha es el número de versión honesto. */
-const VERSION = '2026-12-04a';
+const VERSION = '2026-12-04b';
 const CACHE = `umbral-${VERSION}`;
 
 /* Rutas relativas a la carpeta del worker, no absolutas: así funciona igual en
@@ -52,6 +52,7 @@ const PRECACHE = [
   './js/significados.js',
 
   './js/seleccion.js',
+  './js/flexibilidad.js',
   './js/registro-practica.js',
   './js/compas.js',
   './js/luna.js',

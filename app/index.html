@@ -480,6 +480,22 @@ body.con-portada { overflow: hidden; }
   margin: calc(var(--paso) * 3) 0 0;
 }
 
+/* --- las cinco preguntas de flexibilidad (decisión 0046) -------- */
+
+.enlace-flex {
+  font: inherit;
+  color: var(--tinta-3);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.flex-pregunta { margin-top: calc(var(--paso) * 4); }
+.flex-pregunta p { margin: 0 0 calc(var(--paso) * 1); font-size: 15px; color: var(--tinta-2); }
+
 /* --- escalas ---------------------------------------------------- */
 
 .escala { padding: calc(var(--paso) * 6) 0; border-top: 1px solid var(--linea); }
@@ -2449,7 +2465,10 @@ botonConstruir.addEventListener("click", async () => {
       /* Regla especial de A1: si nombre_completo cambia, se guarda cuándo. */
       nombre_completo_cambiado_en: cambioDeNombre ? new Date().toISOString() : (anterior?.nombre_completo_cambiado_en ?? null),
       mote: campoPerfilMote.value.trim() || null,
-      nacimiento: { ...perfilNacimiento, eleccion_ambigua: null }
+      nacimiento: { ...perfilNacimiento, eleccion_ambigua: null },
+      /* Decisión 0046: construir el calendario no borra las respuestas de
+         flexibilidad, que se pudieron dar antes desde «Una opción para ti». */
+      cuestionario_flexibilidad: anterior?.cuestionario_flexibilidad ?? null
     });
   } catch (err) {
     estadoPerfil.textContent = "No se ha podido guardar. Vuelve a intentarlo.";
@@ -2917,6 +2936,13 @@ window.addEventListener("DOMContentLoaded", async () => {
 
   try {
     db = await abrirDB();
+    /* Decisión 0046: js/registro-practica.js lee y guarda las cinco preguntas
+       de flexibilidad en perfil_local. Se le avisa cuando la base está
+       abierta; antes, leerPerfilLocal fallaría con db === null. */
+    window.leerPerfilLocal = leerPerfilLocal;
+    window.guardarPerfilLocal = guardarPerfilLocal;
+    window.umbralDbLista = true;
+    window.dispatchEvent(new Event("umbral:db-lista"));
     await mostrarResumen("");
   } catch (err) {
     estado.textContent = "Este navegador no ofrece almacenamiento local, " +
