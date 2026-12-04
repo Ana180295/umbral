@@ -30,7 +30,7 @@
   "practicas": [
     {
       "id": "respirar_lento",
-      "texto": "Respira más despacio de lo que te pide el cuerpo. Que salga más largo de lo que entra.",
+      "texto": "Respira más despacio de lo que te pide el cuerpo, sin llenarte del todo. Que salga más largo de lo que entra.",
       "necesidad": [
         "pausar",
         "bajar_estimulos",
@@ -47,7 +47,7 @@
         "exhalar": 6,
         "ciclos": 6
       },
-      "fuente": "Metaanálisis de respiración lenta voluntaria sobre VFC mediada vagalmente, Neurosci Biobehav Rev, 2022"
+      "fuente": "Laborde et al. 2022, Neurosci Biobehav Rev 138:104711: metaanálisis de 223 estudios, la VFC de origen vagal sube con la respiración lenta. Mecanismo: resonancia del barorreflejo hacia 0,1 Hz, seis respiraciones por minuto (Lehrer y Gevirtz 2014, Front Psychol 5:756). «Sin llenarte del todo»: con 4 s dentro y 6 s fuera el CO2 espirado bajó 5,2 mmHg sin instrucción y 2,7 pidiendo no respirar hondo; la falta de aire leve es normal con la exhalación larga (Szulczewski 2019, Appl Psychophysiol Biofeedback 44:247). Decisión 0045."
     },
     {
       "id": "contar_diez_respiraciones",
@@ -83,7 +83,8 @@
         "inspirar": 3,
         "exhalar": 8,
         "ciclos": 8
-      }
+      },
+      "fuente": "Tradición: bhrāmarī, la respiración de la abeja (Hatha Yoga Pradipika II.68, tr. Pancham Sinh 1914). Tararear multiplica por 15 el óxido nítrico nasal y ventila los senos (Weitzberg y Lundberg 2002, Am J Respir Crit Care Med 166:144); es un dato de los senos, no de calma. El ciclo de 11 s cae en el rango de la respiración resonante. Decisión 0045."
     },
     {
       "id": "suspiro_fisiologico",
@@ -95,12 +96,13 @@
       "coste": 1,
       "franja": "cualquiera",
       "origen": "respiracion",
-      "evidencia": "mecanismo",
+      "evidencia": "ensayo",
       "activadora": false,
       "pauta": {
         "tipo": "repeticiones",
         "veces": 3
-      }
+      },
+      "fuente": "Balban et al. 2023, Cell Rep Med 4:100895: ensayo aleatorizado a distancia; el suspiro cíclico, 5 min al día durante un mes, mejoró el ánimo más que la meditación. Ojo con la dosis: aquí son tres suspiros, no cinco minutos. Decisión 0045."
     },
     {
       "id": "suspiro_audible",
@@ -359,7 +361,8 @@
       "origen": "basico",
       "evidencia": "ninguna",
       "activadora": false,
-      "pauta": null
+      "pauta": null,
+      "fuente": "En los estudios, mecerse despacio adelantó el sueño y lo hizo más hondo, pero allí la cama se movía sola (Bayer et al. 2011, Curr Biol 21:R461; Perrault et al. 2019, Curr Biol). No es la misma práctica: la evidencia no cambia. Decisión 0045."
     },
     {
       "id": "postura_nino",
@@ -1077,7 +1080,8 @@
       "pauta": {
         "tipo": "duracion",
         "segundos": 120
-      }
+      },
+      "fuente": "En los estudios, mecerse despacio adelantó el sueño y lo hizo más hondo, pero allí la cama se movía sola (Bayer et al. 2011, Curr Biol 21:R461; Perrault et al. 2019, Curr Biol). No es la misma práctica: la evidencia no cambia. Decisión 0045."
     },
     {
       "id": "gato_vaca",
@@ -1598,6 +1602,209 @@
       "evidencia": "ninguna",
       "activadora": false,
       "pauta": null
+    },
+    {
+      "id": "exhalar_susurro",
+      "texto": "Suelta el aire despacio, que se oiga un poco en la garganta, como un susurro.",
+      "necesidad": [
+        "pausar",
+        "bajar_estimulos"
+      ],
+      "coste": 1,
+      "franja": "cualquiera",
+      "origen": "pranayama",
+      "evidencia": "tradicion",
+      "activadora": false,
+      "pauta": {
+        "tipo": "respiracion",
+        "inspirar": 4,
+        "exhalar": 6,
+        "ciclos": 6
+      },
+      "fuente": "Ujjāyī, sin retención (Hatha Yoga Pradipika II.51-53, tr. Pancham Sinh 1914). Ningún ensayo la estudia por separado. Decisión 0045."
+    },
+    {
+      "id": "respiracion_alterna",
+      "texto": "Tapa un lado de la nariz y suelta el aire por el otro. Coge aire por ese mismo lado y cambia. Sin prisa.",
+      "necesidad": [
+        "pausar",
+        "enfocarme"
+      ],
+      "coste": 1,
+      "franja": "cualquiera",
+      "origen": "pranayama",
+      "evidencia": "tradicion",
+      "activadora": false,
+      "pauta": {
+        "tipo": "respiracion",
+        "inspirar": 4,
+        "exhalar": 6,
+        "ciclos": 6
+      },
+      "fuente": "Nāḍī śodhana sin la retención que pide el texto (Hatha Yoga Pradipika II.7-10, tr. Pancham Sinh 1914). Decisión 0045."
+    },
+    {
+      "id": "frase_por_respiracion",
+      "texto": "Elige una frase que te guste y dila despacio: media al soltar el aire, media al cogerlo.",
+      "necesidad": [
+        "pausar",
+        "enfocarme"
+      ],
+      "coste": 1,
+      "franja": "cualquiera",
+      "origen": "respiracion",
+      "evidencia": "mecanismo",
+      "activadora": false,
+      "pauta": {
+        "tipo": "respiracion",
+        "inspirar": 4,
+        "exhalar": 6,
+        "ciclos": 6
+      },
+      "fuente": "Recitar el Ave María o un mantra llevó la respiración a seis por minuto y sincronizó los ritmos cardiovasculares (Bernardi et al. 2001, BMJ 323:1446; 23 personas, una sesión, solo fisiología). Decisión 0045."
+    },
+    {
+      "id": "musica_nana",
+      "texto": "Pon una nana, en el idioma que sea. Cuando acabe, quédate un minuto en silencio.",
+      "necesidad": [
+        "bajar_estimulos",
+        "pausar"
+      ],
+      "coste": 1,
+      "franja": "cualquiera",
+      "origen": "basico",
+      "evidencia": "mecanismo",
+      "activadora": false,
+      "pauta": {
+        "tipo": "duracion",
+        "segundos": 60
+      },
+      "fuente": "Las nanas se reconocen en todas las culturas y relajan incluso en un idioma desconocido (Bainbridge, Mehr et al. 2021, Nat Hum Behav 5:256; medido en bebés). La música lenta y sin grandes subidas calma; el silencio del final, más (Bernardi, Porta y Sleight 2006, Heart 92:445; Bernardi et al. 2009, Circulation 119:3171). Frente al silencio, la música no gana con claridad (Adiasto et al. 2022, PLoS ONE 17:e0270031); elegir de una lista corta fue lo que mejor salió. Decisión 0045."
+    },
+    {
+      "id": "musica_canto",
+      "texto": "Pon un canto lento y llano, de cualquier tradición. Cuando acabe, quédate un minuto en silencio.",
+      "necesidad": [
+        "bajar_estimulos",
+        "pausar"
+      ],
+      "coste": 1,
+      "franja": "cualquiera",
+      "origen": "basico",
+      "evidencia": "mecanismo",
+      "activadora": false,
+      "pauta": {
+        "tipo": "duracion",
+        "segundos": 60
+      },
+      "fuente": "Los cantos de siete tradiciones comparten tono plano y grave y unos 60 pulsos por minuto, y se valoran más relajantes que las canciones (Canessa-Pollard, Anikin y Reby 2025, PNAS; solo valoración subjetiva). La música lenta y sin grandes subidas calma; el silencio del final, más (Bernardi, Porta y Sleight 2006, Heart 92:445; Bernardi et al. 2009, Circulation 119:3171). Frente al silencio, la música no gana con claridad (Adiasto et al. 2022, PLoS ONE 17:e0270031); elegir de una lista corta fue lo que mejor salió. Decisión 0045."
+    },
+    {
+      "id": "musica_bach",
+      "texto": "Pon el aria «Gott soll allein mein Herze haben», de Bach. Cuando acabe, quédate un minuto en silencio.",
+      "necesidad": [
+        "bajar_estimulos",
+        "pausar"
+      ],
+      "coste": 1,
+      "franja": "cualquiera",
+      "origen": "basico",
+      "evidencia": "mecanismo",
+      "activadora": false,
+      "pauta": {
+        "tipo": "duracion",
+        "segundos": 60
+      },
+      "fuente": "Cantata BWV 169: su énfasis uniforme dilató los vasos de la piel y bajó la presión (Bernardi et al. 2009). La música lenta y sin grandes subidas calma; el silencio del final, más (Bernardi, Porta y Sleight 2006, Heart 92:445; Bernardi et al. 2009, Circulation 119:3171). Frente al silencio, la música no gana con claridad (Adiasto et al. 2022, PLoS ONE 17:e0270031); elegir de una lista corta fue lo que mejor salió. Decisión 0045."
+    },
+    {
+      "id": "rodar_muslo",
+      "texto": "Muslo sobre una pelota o un rodillo: rueda despacio de la cadera a la rodilla, unos tres segundos cada pasada. Que apriete, sin doler.",
+      "necesidad": [
+        "moverme"
+      ],
+      "coste": 2,
+      "franja": "cualquiera",
+      "origen": "fascia",
+      "evidencia": "ensayo",
+      "activadora": false,
+      "pauta": {
+        "tipo": "duracion",
+        "segundos": 60,
+        "lados": 2
+      },
+      "fuente": "Más rango de movimiento, igual que estirar (Konrad et al. 2022, Sports Med 52:2523). Pasadas de 2-4 s, 30-120 s por serie (Behm et al. 2020, J Strength Cond Res 34:3301). No «libera» la fascia ni calma. No con heridas abiertas ni fracturas (consenso Delphi, Bartsch et al. 2021, J Clin Med 10:5360). Decisión 0045."
+    },
+    {
+      "id": "pelota_pie",
+      "texto": "Rueda la planta del pie sobre una pelota, de los dedos al talón, despacio. Que apriete, sin doler.",
+      "necesidad": [
+        "moverme",
+        "no_lo_se"
+      ],
+      "coste": 2,
+      "franja": "cualquiera",
+      "origen": "fascia",
+      "evidencia": "mecanismo",
+      "activadora": false,
+      "pauta": {
+        "tipo": "duracion",
+        "segundos": 45,
+        "lados": 2
+      },
+      "fuente": "Vía nerviosa, no mecánica (Behm y Wilke 2019, Sports Med 49:1173); la fascia plantar es de las más rígidas (Chaudhry et al. 2008). Decisión 0045."
+    },
+    {
+      "id": "rebotes_puntillas",
+      "texto": "Rebota suave sobre las puntas, sin apenas despegar, haciendo el menor ruido posible. Como un muelle.",
+      "necesidad": [
+        "moverme"
+      ],
+      "coste": 2,
+      "franja": "solo_dia",
+      "origen": "fascia",
+      "evidencia": "tradicion",
+      "activadora": true,
+      "pauta": {
+        "tipo": "repeticiones",
+        "veces": 20
+      },
+      "fuente": "Retroceso elástico y «principio ninja»: aterrizar sin ruido, sin tirones (Schleip y Müller 2013, J Bodyw Mov Ther 17:103, pp. 7-8). A diferencia de talones_arriba_abajo, no es la bomba muscular lenta. Sin ensayo del programa. Decisión 0045."
+    },
+    {
+      "id": "estirarse_explorando",
+      "texto": "Muévete muy despacio buscando dónde tira. Cambia un poco el ángulo, en diagonal o en espiral. Sin llegar al tope.",
+      "necesidad": [
+        "moverme",
+        "no_lo_se"
+      ],
+      "coste": 1,
+      "franja": "cualquiera",
+      "origen": "fascia",
+      "evidencia": "tradicion",
+      "activadora": false,
+      "pauta": {
+        "tipo": "duracion",
+        "segundos": 60
+      },
+      "fuente": "Refinamiento propioceptivo y estiramiento en varias direcciones (Schleip y Müller 2013, pp. 8-10). A diferencia de estirarse_como_gato (pandiculación, global e intensa), es lento, pequeño y cambiante. Decisión 0045."
+    },
+    {
+      "id": "enrollar_columna",
+      "texto": "Rodillas flojas: baja enrollando la espalda desde la cabeza, vértebra a vértebra, hasta donde vaya cómoda. Sube igual, sin quedarte abajo.",
+      "necesidad": [
+        "moverme"
+      ],
+      "coste": 2,
+      "franja": "cualquiera",
+      "origen": "fascia",
+      "evidencia": "mecanismo",
+      "activadora": false,
+      "pauta": {
+        "tipo": "repeticiones",
+        "veces": 3
+      },
+      "fuente": "El deslizamiento de la fascia lumbar existe y se mide (Langevin et al. 2011, BMC Musculoskelet Disord 12:203). A diferencia de caida_adelante, no se queda colgando: la flexión mantenida deforma los tejidos pasivos (Toosizadeh et al. 2012). Decisión 0045."
     }
   ]
 }

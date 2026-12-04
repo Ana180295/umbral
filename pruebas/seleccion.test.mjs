@@ -172,12 +172,66 @@ test("el reparto de pautas del catálogo es el que dice la decisión 0010", () =
     else if (ladosDePauta(p.pauta) > 1) cuenta.duracion_lados++;
     else cuenta.duracion_simple++;
   }
+  /* ACTUALIZADA A SABIENDAS el 4 de diciembre de 2026 (decisión 0045): entran
+     once prácticas. Tres de respiración (exhalar_susurro, respiracion_alterna,
+     frase_por_respiracion), dos de duración con lados (rodar_muslo,
+     pelota_pie), cuatro de duración simple (las tres de música, que cuentan
+     el minuto de silencio, y estirarse_explorando) y dos de repeticiones
+     (rebotes_puntillas, enrollar_columna). Antes: 3 · 6 · 28 · 21 · 42, y 37. */
   assert.deepEqual(cuenta, {
-    respiracion: 3, duracion_lados: 6, duracion_simple: 28,
-    repeticiones: 21, sin_pauta: 42
+    respiracion: 6, duracion_lados: 8, duracion_simple: 32,
+    repeticiones: 23, sin_pauta: 42
   });
   const abren = catalogo.practicas.filter(abreTemporizador).length;
-  assert.equal(abren, 37, "el Compás tiene que abrir en 37 prácticas, no en 3");
+  assert.equal(abren, 46, "el Compás tiene que abrir en 46 prácticas, no en 3");
+});
+
+/* --- decisión 0045 ------------------------------------------------- */
+
+test("0045: el origen es una de las familias conocidas, con pranayama y fascia", () => {
+  const familias = new Set(["respiracion","somatico","basico","ojos","rosenberg","paida",
+                            "daoyin","qigong_matinal","baduanjin","autocontemplacion",
+                            "pranayama","fascia"]);
+  for (const p of catalogo.practicas) {
+    assert.ok(familias.has(p.origen), `origen raro en ${p.id}: ${p.origen}`);
+  }
+  assert.ok(catalogo.practicas.some(p => p.origen === "pranayama"));
+  assert.ok(catalogo.practicas.some(p => p.origen === "fascia"));
+});
+
+test("0045: respirar_lento pide no llenarse del todo", () => {
+  const p = catalogo.practicas.find(x => x.id === "respirar_lento");
+  assert.ok(p.texto.includes("sin llenarte del todo"), p.texto);
+  assert.deepEqual(p.pauta, { tipo: "respiracion", inspirar: 4, exhalar: 6, ciclos: 6 });
+});
+
+test("0045: con dolor no sale nada que pida pelota o rodillo", () => {
+  const base = { necesidad: "moverme", energia: 5, activacion: 2, hora: 11 };
+  const sin = candidatas(catalogo, base).map(p => p.id);
+  const con = candidatas(catalogo, { ...base, senal_corporal: ["dolor"] }).map(p => p.id);
+  for (const id of ["rodar_muslo", "pelota_pie"]) {
+    assert.ok(sin.includes(id), `${id} tendría que salir sin dolor`);
+    assert.ok(!con.includes(id), `${id} no puede salir con dolor`);
+  }
+});
+
+test("0045: los rebotes no salen de noche ni con la activación alta", () => {
+  const p = catalogo.practicas.find(x => x.id === "rebotes_puntillas");
+  assert.equal(p.activadora, true);
+  assert.equal(p.franja, "solo_dia");
+  const noche = candidatas(catalogo, { necesidad: "moverme", energia: 5, activacion: 2, hora: 23 });
+  const alta = candidatas(catalogo, { necesidad: "moverme", energia: 5, activacion: 4, hora: 11 });
+  assert.ok(!noche.some(x => x.id === "rebotes_puntillas"));
+  assert.ok(!alta.some(x => x.id === "rebotes_puntillas"));
+});
+
+test("0045: las tres de música cuentan un minuto de silencio", () => {
+  for (const id of ["musica_nana", "musica_canto", "musica_bach"]) {
+    const p = catalogo.practicas.find(x => x.id === id);
+    assert.ok(p, `falta ${id}`);
+    assert.deepEqual(p.pauta, { tipo: "duracion", segundos: 60 });
+    assert.ok(p.texto.includes("un minuto en silencio"), p.texto);
+  }
 });
 
 /* El punto 4 de la lista de la 0010. `lados` es un número, no un booleano, y
